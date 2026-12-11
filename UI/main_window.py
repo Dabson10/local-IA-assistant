@@ -28,26 +28,25 @@ class VentanaPrincipal(QMainWindow):
         panel.setObjectName("contenedorGeneral")
         panel.setStyleSheet("""
         QWidget#contenedorGeneral {
-            background-image: url("../assets/img/fondo.png");
-            background-repeat: no-repeat;
-            background-position: center;
-            background-color: #161814;
+            background-color: #0B0C0E;
         }
         QWidget#panelIzquierdo {
-            background-color: rgba(17, 19, 15, 0.88);
-            border-right: 1px solid rgba(239, 242, 234, 0.14);
+            background-color: transparent;
+            border: none;
         }
         QWidget#panelIzquierdo QPushButton {
             background-color: transparent;
             border: none;
-            border-radius: 10px;
+            border-radius: 18px;
         }
         QWidget#panelIzquierdo QPushButton:hover {
-            background-color: rgba(239, 242, 234, 0.08);
+            background-color: rgba(255, 255, 255, 0.10);
         }
         QWidget#panelIzquierdo QPushButton[activo="true"] {
-            background-color: #EFF2EA;
-""")
+            background-color: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+        }
+        """)
         panelLayout = QVBoxLayout(panel)
         # Creamos un layout horizontal para meter la barra lateral y el contenedor principal.
         panelH = QHBoxLayout()
@@ -63,131 +62,95 @@ class VentanaPrincipal(QMainWindow):
     def barraLateral(self) -> QWidget:
         panel = QWidget()
         panel.setObjectName("panelIzquierdo")
+        # border-right: 1px solid rgba(239, 242, 234, 0.14);
         panel.setStyleSheet("""
         QWidget#panelIzquierdo {
-            # border-right: 1px solid rgba(239, 242, 234, 0.14);
+            background-color: transparent;
+            border: none;
         }
-        
+
         QWidget#panelIzquierdo QPushButton {
             background-color: transparent;
             border: none;
-            border-radius: 10px;
+            border-radius: 18px;
         }
-        
+
         QWidget#panelIzquierdo QPushButton:hover {
-            background-color: rgba(239, 242, 234, 0.08);
+            background-color: rgba(255, 255, 255, 0.10);
         }
-        
+
         QWidget#panelIzquierdo QPushButton:pressed {
-            background-color: rgba(239, 242, 234, 0.14);
+            background-color: rgba(255, 255, 255, 0.18);
         }
-        
+
         QWidget#panelIzquierdo QPushButton[activo="true"] {
-            background-color: #EFF2EA;
-            border-radius: 12px;
-        }""")
-        panel.setFixedWidth(64)
+            background-color: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 18px;
+        }
+        """)
+        panel.setFixedWidth(56)
         panelLayout = QVBoxLayout(panel)
-        panelLayout.setContentsMargins(10, 14, 10, 14)
-        panelLayout.setSpacing(12)
-        panelLayout.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        panelLayout.setContentsMargins(0, 12, 0, 12)
+        panelLayout.setSpacing(14)
+        panelLayout.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         icon = QSvgWidget("../assets/icons/terminal.svg")
-        icon.setFixedSize(35, 35)
+        icon.setObjectName("iconoMarca")
+        icon.setFixedSize(30, 30)
         # Boton para la seccion de identidad
         btnIdentidad = QPushButton()
+        btnIdentidad.setObjectName("btnIdentidad")
         btnIdentidad.setIcon(QIcon("../assets/icons/bot.svg"))
-        btnIdentidad.setIconSize(QSize(22, 22))
-        btnIdentidad.setFixedSize(24,24)
+        btnIdentidad.setIconSize(QSize(25, 25))
+        btnIdentidad.setFixedSize(36, 36)
         # Boton para la seccion de entrenamiento.
         btnEntrenar = QPushButton()
+        btnEntrenar.setObjectName("btnEntrenar")
         btnEntrenar.setIcon(QIcon("../assets/icons/database.svg"))
-        btnEntrenar.setIconSize(QSize(22, 22))
-        btnEntrenar.setFixedSize(24, 24)
+        btnEntrenar.setIconSize(QSize(25, 25))
+        btnEntrenar.setFixedSize(36, 36)
         # Boton para la seccion de chat
         btnChat = QPushButton()
+        btnChat.setObjectName("btnChat")
         btnChat.setIcon(QIcon("../assets/icons/message.svg"))
-        btnChat.setIconSize(QSize(22, 22))
-        btnChat.setFixedSize(24, 24)
+        btnChat.setIconSize(QSize(25, 25))
+        btnChat.setFixedSize(36, 36)
+        # Boton para la seccion de descargas.
+        btnDown = QPushButton()
+        btnDown.setObjectName("btnDown")
+        btnDown.setIcon(QIcon("../assets/icons/download.svg"))
+        btnDown.setIconSize(QSize(25, 25))
+        btnDown.setFixedSize(36, 36)
 
-        panelLayout.addWidget(icon)
-        panelLayout.addWidget(btnIdentidad)
-        panelLayout.addWidget(btnEntrenar)
-        panelLayout.addWidget(btnChat)
+        panelLayout.addWidget(icon, alignment=Qt.AlignmentFlag.AlignCenter)
         panelLayout.addStretch()
+        panelLayout.addWidget(btnIdentidad, alignment=Qt.AlignmentFlag.AlignCenter)
+        panelLayout.addWidget(btnEntrenar, alignment=Qt.AlignmentFlag.AlignCenter)
+        panelLayout.addWidget(btnChat, alignment=Qt.AlignmentFlag.AlignCenter)
+        panelLayout.addStretch(115)# Preguntar.
+        panelLayout.addWidget(btnDown, alignment=Qt.AlignmentFlag.AlignCenter)
         return panel
-    def barraLateral(self) -> QWidget:
-        panel = QWidget()
-        panel.setObjectName("panelIzquierdo")
-        panel.setStyleSheet("""
-        QWidget#panelIzquierdo {
-            # border-right: 1px solid rgba(239, 242, 234, 0.14);
-        }
-        
-        QWidget#panelIzquierdo QPushButton {
-            background-color: transparent;
-            border: none;
-            border-radius: 10px;
-        }
-        
-        QWidget#panelIzquierdo QPushButton:hover {
-            background-color: rgba(239, 242, 234, 0.08);
-        }
-        
-        QWidget#panelIzquierdo QPushButton:pressed {
-            background-color: rgba(239, 242, 234, 0.14);
-        }
-        
-        QWidget#panelIzquierdo QPushButton[activo="true"] {
-            background-color: #EFF2EA;
-            border-radius: 12px;
-        }""")
-        panel.setFixedWidth(64)
-        panelLayout = QVBoxLayout(panel)
-        panelLayout.setContentsMargins(10, 14, 10, 14)
-        panelLayout.setSpacing(12)
-        panelLayout.setAlignment(Qt.AlignmentFlag.AlignHCenter)
 
-        icon = QSvgWidget("../assets/icons/terminal.svg")
-        icon.setFixedSize(35, 35)
-        # Boton para la seccion de identidad
-        btnIdentidad = QPushButton()
-        btnIdentidad.setIcon(QIcon("../assets/icons/bot.svg"))
-        btnIdentidad.setIconSize(QSize(22, 22))
-        btnIdentidad.setFixedSize(24,24)
-        # Boton para la seccion de entrenamiento.
-        btnEntrenar = QPushButton()
-        btnEntrenar.setIcon(QIcon("../assets/icons/database.svg"))
-        btnEntrenar.setIconSize(QSize(22, 22))
-        btnEntrenar.setFixedSize(24, 24)
-        # Boton para la seccion de chat
-        btnChat = QPushButton()
-        btnChat.setIcon(QIcon("../assets/icons/message.svg"))
-        btnChat.setIconSize(QSize(22, 22))
-        btnChat.setFixedSize(24, 24)
-
-        panelLayout.addWidget(icon)
-        panelLayout.addWidget(btnIdentidad)
-        panelLayout.addWidget(btnEntrenar)
-        panelLayout.addWidget(btnChat)
-        panelLayout.addStretch()
-        return panel
 
 
     def contenedorPrincipal(self) -> QWidget:
         #Se crea el espacio o en este caso el contenedor de los componentes.
-        contenedor = ContenedorPrincipal("../assets/image/fondo.jpg")
+        contenedor = ContenedorPrincipal("../assets/image/fondo.jpg", radio=24)
 
         contenedor.setObjectName("contenedorPrincipal")
         # Estilos del contenedor principal o de la ventana en general.
         contenedor.setStyleSheet("""
                 QWidget#contenedorPrincipal {
-                    background-color: #161814;
-                    color: #EFF2EA;
+                    background-color: transparent;
+                    color: #F4F6F8;
+                    border: 1px solid rgba(255, 255, 255, 0.15);
+                    border-radius: 24px;
                 }
                 QWidget#contenedorPrincipal QLabel {
                     background-color: transparent;
-                    color: #EFF2EA;
+                    color: #F4F6F8;
+                    font-family: "Inter", "Segoe UI", sans-serif;
                 }
             """)
         # Se crea un layout, esquema en el que vendra la info de los componentes.
@@ -199,8 +162,11 @@ class VentanaPrincipal(QMainWindow):
         layout.setSpacing(12)
 
         cabeceraCont = self.cabecera()
-        contenedorBajo = self.areaPersonalidad()
-        piePagina = self.piePagina()
+        # contenedorBajo = self.areaPersonalidad()
+        # contenedorBajo = self.areaEntrenamiento()
+        contenedorBajo = self.areaDescarga()
+        # contenedorBajo = self.areaPersonalidad()
+
 
         layout.addWidget(cabeceraCont)
         layout.addWidget(contenedorBajo)
@@ -209,37 +175,85 @@ class VentanaPrincipal(QMainWindow):
 
     # Cabecera de la app.
     def cabecera(self) -> QWidget :
-        fuente = self.registrarFuente("../assets/fonts/PFPixelscriptPro.ttf", fallback="Consolas")
+        fuente = self.registrarFuente("../assets/fonts/Basteleur-Bold.ttf", fallback="Consolas")
         panel = QWidget()
         panel.setObjectName("cabecera")
-        panel.setFixedHeight(55)
+        panel.setFixedHeight(64)
+        panel.setContentsMargins(20, 10, 20, 10)
+
         panel.setStyleSheet(f"""
                 QWidget#cabecera {{
-                    background-color: #161814;
+                    background-color: rgba(20, 23, 28, 0.85);
+                    border: 1px solid rgba(255, 255, 255, 0.15);
+                    border-radius: 16px;
+                }}
+                QLabel#lblEstado {{
+                    background-color: rgba(255, 255, 255, 0.10);
+                    color: #6EE7B7;
+                    border-radius: 12px;
+                    padding: 5px 12px;
+                    font-size: 12px;
+                    font-weight: 500;
+                    font-family: "Inter", "Segoe UI", sans-serif;
                 }}
                 QLabel#titulo {{
-                    color: #EFF2EA;
-                    font-size: 25px;
-                    font-family: "{fuente}";
+                    color: #FFFFFF;
+                    font-size: 22px;
+                    font-weight: 600;
+                    font-family: "Inter", "Segoe UI", sans-serif;
                     background-color: transparent;
+                    padding: 0px;
+                }}
+                QPushButton#restablecer {{
+                    background-color: rgba(255, 255, 255, 0.05);
+                    color: #FFFFFF;
+                    border: 1px solid rgba(255, 255, 255, 0.20);
+                    border-radius: 14px;
+                    padding: 6px 14px;
+                    font-size: 12px;
+                    font-weight: 500;
+                    font-family: "Inter", "Segoe UI", sans-serif;
+                }}
+                QPushButton#restablecer:hover {{
+                    background-color: rgba(255, 255, 255, 0.15);
+                }}
+                QPushButton#restablecer:pressed {{
+                    background-color: rgba(255, 255, 255, 0.22);
+                }}
+                QPushButton#aplicar {{
+                    background-color: #FFFFFF;
+                    color: #0B0C0E;
+                    border: none;
+                    border-radius: 14px;
+                    padding: 6px 16px;
+                    font-size: 12px;
+                    font-weight: 600;
+                    font-family: "Inter", "Segoe UI", sans-serif;
+                }}
+                QPushButton#aplicar:hover {{
+                    background-color: #F4F6F8;
+                }}
+                QPushButton#aplicar:pressed {{
+                    background-color: #CFD7DC;
                 }}
             """)
 
         layout = QHBoxLayout(panel)
         layout.setContentsMargins(0, 0, 0, 0)
+        layout.setAlignment(Qt.AlignmentFlag.AlignVCenter)
         titulo = QLabel("Ayudante Local :3")
         titulo.setObjectName("titulo")
 
 
         #Subcontenedor con botones.
-        contBotones = QWidget()
-        contBotones.setObjectName("contBotones")
-        contBotones.setFixedHeight(40)
-        subLayout = QHBoxLayout(contBotones)
-        subLayout.setContentsMargins(10, 0, 10, 0)
-        subLayout.setSpacing(20)
+        # contBotones.setFixedHeight(40)
+        subLayout = QHBoxLayout()
+        subLayout.setObjectName("contBotones")
+        subLayout.setContentsMargins(10, 0, 0, 0)
+        subLayout.setSpacing(10)
         # Creamos los componentes.
         lblEstado = QLabel("Sincronizado")
+        lblEstado.setObjectName("lblEstado")
         self.btnRestablecer = QPushButton("Restablecer")
         self.btnRestablecer.setObjectName("restablecer")
         self.btnAplicar = QPushButton("Aplicar")
@@ -254,11 +268,11 @@ class VentanaPrincipal(QMainWindow):
         # Plasmamos los componentes en el contenedor principal.
         layout.addWidget(titulo)
         layout.addStretch()
-        layout.addWidget(contBotones)
+        layout.addLayout(subLayout)
 
         return panel
 
-    # Contenedor para la seccion Personalidad.
+    # Contenedor para la sección Personalidad.
     def areaPersonalidad(self) -> QWidget:
         # Panel en completo.
         panel = QWidget()
@@ -279,62 +293,105 @@ class VentanaPrincipal(QMainWindow):
         layout.addLayout(layoutH)
         layout.addStretch()
         return panel
-    # Contenedor para la Identidad del modelo.(cont izquierdo)
+    # Tarjeta para la Identidad del modelo.(cont izquierdo)
     def identidadModeloView(self) -> QWidget:
         # Creo el panel de la seccion identidad.
         panel = QWidget()
         panel.setObjectName("identidadModeloView")
+        panel.setContentsMargins(20, 15, 20, 15)
         panel.setStyleSheet("""
             QWidget#identidadModeloView {
-                background-color: #1E211B;
-                border: 1px solid #EFF2EA;
+                background-color: rgba(38, 46, 51, 0.75);
+                border: 1px solid rgba(255, 255, 255, 0.15);
                 border-radius: 16px;
             }
-            QWidget#identidadModeloView QLabel {
+            QLabel#tituloTarjeta {
                 background-color: transparent;
-                color: #A6AC9F;
+                color: #FFFFFF;
+                font-size: 17px;
+                font-weight: 600;
+                font-family: "Inter", "Segoe UI", sans-serif;
+            }
+            QLabel#subtituloTarjeta {
+                background-color: transparent;
+                color: #CFD7DC;
+                font-size: 12px;
+                font-weight: 400;
+                font-family: "Inter", "Segoe UI", sans-serif;
+            }
+            QWidget#contSprite {
+                background-color: rgba(20, 23, 28, 0.90);
+                border: 1px solid rgba(255, 255, 255, 0.20);
+                border-radius: 16px;
+            }
+            QLabel#lblSubir {
+                background-color: transparent;
+                color: #7DD3FC;
+                font-size: 12px;
+                font-weight: 500;
+                font-family: "Inter", "Segoe UI", sans-serif;
+            }
+            QLabel#lblCampo {
+                background-color: transparent;
+                color: #CFD7DC;
+                font-size: 12px;
+                font-weight: 500;
+                font-family: "Inter", "Segoe UI", sans-serif;
             }
             QLineEdit {
-                background-color: #161814;
-                color: #EFF2EA;
-                border: 1px solid #A6AC9F;
-                border-radius: 8px;
-                padding: 8px 10px;
+                background-color: rgba(27, 32, 36, 0.90);
+                color: #FFFFFF;
+                border: 1px solid rgba(255, 255, 255, 0.20);
+                border-radius: 10px;
+                padding: 8px 12px;
+                font-size: 14px;
+                font-weight: 600;
+                font-family: "Inter", "Segoe UI", sans-serif;
+                selection-background-color: #7DD3FC;
+                selection-color: #0B0C0E;
             }
             QLineEdit:focus {
-                border: 1.5px solid #EFF2EA;
+                border: 1px solid #7DD3FC;
             }
             QComboBox {
-                background-color: #161814;
-                color: #EFF2EA;
-                border: 1px solid #A6AC9F;
-                border-radius: 8px;
-                padding: 7px 10px;
+                background-color: rgba(27, 32, 36, 0.90);
+                color: #FFFFFF;
+                border: 1px solid rgba(255, 255, 255, 0.20);
+                border-radius: 10px;
+                padding: 7px 12px;
+                font-size: 13px;
+                font-family: "Inter", "Segoe UI", sans-serif;
             }
-            QComboBox:focus {
-                border: 1.5px solid #EFF2EA;
+            QComboBox:focus, QComboBox:on {
+                border: 1px solid #7DD3FC;
             }
             QComboBox::drop-down {
                 border: none;
                 width: 24px;
             }
             QComboBox QAbstractItemView {
-                background-color: #1E211B;
-                color: #EFF2EA;
-                border: 1px solid #A6AC9F;
-                selection-background-color: #EFF2EA;
-                selection-color: #161814;
+                background-color: #14171C;
+                color: #F4F6F8;
+                border: 1px solid rgba(255, 255, 255, 0.20);
+                border-radius: 10px;
+                selection-background-color: #7DD3FC;
+                selection-color: #0B0C0E;
+                outline: 0;
             }
         """)
         # Layout para pintar el diseño del panel.
         panelLayout = QVBoxLayout(panel)
+        panelLayout.setSpacing(16)
         # ==================CABECERA====================
         # Contenedor de la cabecera.
         contCabecera = QHBoxLayout()
         # Contenedor para titulos en la cabecera.
         contTile = QVBoxLayout()
-        titulo = QLabel("IDENTIDAD DEL MODELO.")
-        subtitulo = QLabel("Nombre, imagen y tono.")
+        contTile.setSpacing(2)
+        titulo = QLabel("Identidad del Modelo")
+        titulo.setObjectName("tituloTarjeta")
+        subtitulo = QLabel("Nombre, sprite y estilo de respuesta")
+        subtitulo.setObjectName("subtituloTarjeta")
         contTile.addWidget(titulo) #Asignamos.
         contTile.addWidget(subtitulo)
 
@@ -344,24 +401,63 @@ class VentanaPrincipal(QMainWindow):
         contCabecera.addLayout(contTile)
         contCabecera.addStretch()
 
+        #Contenedor horizontal para el sprite y los inputs.
+        contHAspInp = QHBoxLayout()
+        contHAspInp.setSpacing(20)
+        contHAspInp.setAlignment(Qt.AlignmentFlag.AlignTop)
+
+        #Agregamos el contenedor para el sprite o imagen de la IA.
+        contAspect = QVBoxLayout()
+        contAspect.setSpacing(6)
+        contAspect.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignHCenter)
+
+        # Caja cuadrada contenedora para centrar el icono del sprite.
+        contSprite = QWidget()
+        contSprite.setObjectName("contSprite")
+        contSprite.setFixedSize(96, 96)
+        contSpriteLay = QVBoxLayout(contSprite)
+        contSpriteLay.setContentsMargins(0, 0, 0, 0)
+        contSpriteLay.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        sprite = QSvgWidget("../assets/icons/bot.svg")
+        sprite.setObjectName("spriteIcon")
+        sprite.setFixedSize(56, 56)
+        contSpriteLay.addWidget(sprite, alignment=Qt.AlignmentFlag.AlignCenter)
+
+        lblSubir = QLabel("Subir sprite")
+        lblSubir.setObjectName("lblSubir")
+        lblSubir.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        contAspect.addWidget(contSprite, alignment=Qt.AlignmentFlag.AlignCenter)
+        contAspect.addWidget(lblSubir, alignment=Qt.AlignmentFlag.AlignCenter)
+
         # Ahora agregamos un contendor vertical para labels e inputs.
         contEstructura = QVBoxLayout()
         contEstructura.setSpacing(10)
-        lbNombre = QLabel("NOMBRE DE LA IA")
+        lbNombre = QLabel("Nombre de la IA")
+        lbNombre.setObjectName("lblCampo")
         inNombre = QLineEdit()
+        inNombre.setObjectName("inNombre")
         inNombre.setPlaceholderText("Ej. JOI")
 
         # Combos horizontales.
         contComboH = QHBoxLayout()
+        contComboH.setSpacing(12)
         # Combo y label junto.
         contComLabel1 = QVBoxLayout()
+        contComLabel1.setSpacing(4)
         contComLabel2 = QVBoxLayout()
-        lbHablar = QLabel("FORMA DE HABLAR")
+        contComLabel2.setSpacing(4)
+        lbHablar = QLabel("Forma de hablar")
+        lbHablar.setObjectName("lblCampo")
         combHablar = QComboBox()
+        combHablar.setObjectName("combHablar")
         combHablar.addItems(["Sin edad definida", "Joven y energética",
                              "Adulta y serena", "Veterana y sabia"])
-        lbGenero = QLabel("GENERO")
+        lbGenero = QLabel("Género")
+        lbGenero.setObjectName("lblCampo")
         combGenero = QComboBox()
+        combGenero.setObjectName("combGenero")
         combGenero.addItems(["Hombre", "Mujer", "Sin especificar"])
         contComLabel1.addWidget(lbHablar)
         contComLabel1.addWidget(combHablar)
@@ -377,106 +473,168 @@ class VentanaPrincipal(QMainWindow):
         contEstructura.addWidget(inNombre)
         contEstructura.addLayout(contComboH)
 
-
+        #Guardamos contEstructura y el del sprite en el layout horizontal
+        contHAspInp.addLayout(contAspect)
+        contHAspInp.addLayout(contEstructura)
 
         # Agregamos los layouts extra a el panel principal.
         panelLayout.addLayout(contCabecera)
-        panelLayout.addLayout(contEstructura)
+        panelLayout.addLayout(contHAspInp)
         panelLayout.addStretch()
         return panel
-    # Contenedor para el comportamiento (Con derecho).
+    # Tarjeta para el comportamiento (Con derecho).
     def caracterComportamientoView(self) -> QWidget:
         panel = QWidget()
+        panel.setContentsMargins(20, 15, 20, 15)
         panel.setObjectName("caracterComportamientoView")
         panel.setStyleSheet("""
             QWidget#caracterComportamientoView {
-                background-color: #1E211B;
-                border: 1px solid #EFF2EA;
+                background-color: rgba(38, 46, 51, 0.75);
+                border: 1px solid rgba(255, 255, 255, 0.15);
                 border-radius: 16px;
             }
-            QWidget#caracterComportamientoView QLabel {
+            QLabel#tituloTarjeta {
                 background-color: transparent;
-                color: #A6AC9F;
+                color: #FFFFFF;
+                font-size: 17px;
+                font-weight: 600;
+                font-family: "Inter", "Segoe UI", sans-serif;
+            }
+            QLabel#subtituloTarjeta {
+                background-color: transparent;
+                color: #CFD7DC;
+                font-size: 12px;
+                font-weight: 400;
+                font-family: "Inter", "Segoe UI", sans-serif;
+            }
+            QLabel#lblCampo {
+                background-color: transparent;
+                color: #CFD7DC;
+                font-size: 12px;
+                font-weight: 500;
+                font-family: "Inter", "Segoe UI", sans-serif;
             }
             QPlainTextEdit {
-                background-color: #161814;
-                color: #EFF2EA;
-                border: 1px solid #A6AC9F;
-                border-radius: 8px;
-                padding: 8px 10px;
+                background-color: rgba(27, 32, 36, 0.90);
+                color: #FFFFFF;
+                border: 1px solid rgba(255, 255, 255, 0.20);
+                border-radius: 10px;
+                padding: 8px 12px;
+                font-size: 12px;
+                font-family: "Inter", "Segoe UI", sans-serif;
+                selection-background-color: #7DD3FC;
+                selection-color: #0B0C0E;
             }
             QPlainTextEdit:focus {
-                border: 1.5px solid #EFF2EA;
+                border: 1px solid #7DD3FC;
             }
             QComboBox {
-                background-color: #161814;
-                color: #EFF2EA;
-                border: 1px solid #A6AC9F;
-                border-radius: 8px;
-                padding: 7px 10px;
+                background-color: rgba(27, 32, 36, 0.90);
+                color: #FFFFFF;
+                border: 1px solid rgba(255, 255, 255, 0.20);
+                border-radius: 10px;
+                padding: 7px 12px;
+                font-size: 12px;
+                font-family: "Inter", "Segoe UI", sans-serif;
             }
-            QComboBox:focus {
-                border: 1.5px solid #EFF2EA;
+            QComboBox:focus, QComboBox:on {
+                border: 1px solid #7DD3FC;
             }
             QComboBox::drop-down {
                 border: none;
                 width: 24px;
             }
             QComboBox QAbstractItemView {
-                background-color: #1E211B;
-                color: #EFF2EA;
-                border: 1px solid #A6AC9F;
-                selection-background-color: #EFF2EA;
-                selection-color: #161814;
-            }
-            QPushButton {
-                background-color: #1E211B;
-                color: #EFF2EA;
-                border: 1px solid #A6AC9F;
+                background-color: #14171C;
+                color: #F4F6F8;
+                border: 1px solid rgba(255, 255, 255, 0.20);
                 border-radius: 10px;
-                padding: 6px 14px;
+                selection-background-color: #7DD3FC;
+                selection-color: #0B0C0E;
+                outline: 0;
             }
-            QPushButton:hover {
-                background-color: #11130F;
+            QWidget#contToggle {
+                background-color: rgba(20, 23, 28, 0.80);
+                border: 1px solid rgba(255, 255, 255, 0.15);
+                border-radius: 16px;
+            }
+            QWidget#contToggle QPushButton {
+                background-color: transparent;
+                color: #CFD7DC;
+                border: none;
+                border-radius: 12px;
+                padding: 4px 12px;
+                font-size: 12px;
+                font-weight: 500;
+                font-family: "Inter", "Segoe UI", sans-serif;
+            }
+            QWidget#contToggle QPushButton:hover {
+                background-color: rgba(255, 255, 255, 0.08);
+                color: #FFFFFF;
+            }
+            QWidget#contToggle QPushButton[activo="true"] {
+                background-color: #FFFFFF;
+                color: #0B0C0E;
+                font-weight: 600;
             }
         """)
         panelLayout = QVBoxLayout(panel)
+        panelLayout.setSpacing(12)
 
         # Contenedor de la cabera
         cabecera = QHBoxLayout()
 
         # Contenedor para titulo y subtitulo.
         contTitle = QVBoxLayout()
-        title = QLabel("CARÁCTER Y COMPORTAMIENTO")
-        subTitle = QLabel("Pasa un texto plano o documento.")
+        contTitle.setSpacing(2)
+        title = QLabel("Carácter y Comportamiento")
+        title.setObjectName("tituloTarjeta")
+        subTitle = QLabel("Texto plano o documento de rol")
+        subTitle.setObjectName("subtituloTarjeta")
         contTitle.addWidget(title)
         contTitle.addWidget(subTitle)
 
-        # Contenedor para los botones.
-        contBotones = QHBoxLayout()
+        # Contenedor pill para los botones de modo.
+        contToggle = QWidget()
+        contToggle.setObjectName("contToggle")
+        contBotones = QHBoxLayout(contToggle)
+        contBotones.setContentsMargins(4, 4, 4, 4)
+        contBotones.setSpacing(4)
         self.btnTexto = QPushButton("Texto")
+        self.btnTexto.setObjectName("btnTexto")
+        self.btnTexto.setProperty("activo", True)
         self.btnArchivo = QPushButton("Archivo")
+        self.btnArchivo.setObjectName("btnArchivo")
+        self.btnArchivo.setProperty("activo", False)
         contBotones.addWidget(self.btnTexto)
         contBotones.addWidget(self.btnArchivo)
 
         # Agregamos en la cabcera los respectivos contenedores.
         cabecera.addLayout(contTitle)
-        cabecera.addLayout(contBotones)
+        cabecera.addStretch()
+        cabecera.addWidget(contToggle)
 
         # Contenedor para las cajas de texto
         contCajas = QVBoxLayout()
-        lbCaracter = QLabel("REGLAS DE CARACTER.")
+        contCajas.setSpacing(8)
+        lbCaracter = QLabel("Reglas de carácter")
+        lbCaracter.setObjectName("lblCampo")
         boxCaracter = QPlainTextEdit()
+        boxCaracter.setObjectName("boxCaracter")
         boxCaracter.setPlaceholderText("Ingrese caracteristicas de caracter.")
         boxCaracter.setMaximumHeight(80)
         # Aqui podrias agregar la linea media, pero eso arreglalo despues.
-        lbComportamiento = QLabel("REGLAS DE COMPORTAMIENTO.")
+        lbComportamiento = QLabel("Reglas de comportamiento")
+        lbComportamiento.setObjectName("lblCampo")
         boxComportamiento = QPlainTextEdit()
+        boxComportamiento.setObjectName("boxComportamiento")
         boxComportamiento.setPlaceholderText("Ingrese caracteristicas de comportamiento.")
         boxComportamiento.setMaximumHeight(80)
 
-        lbMasInfo = QLabel("SI FALTA INFORMACIÓN")
+        lbMasInfo = QLabel("Si falta información")
+        lbMasInfo.setObjectName("lblCampo")
         comboMasInfo = QComboBox()
+        comboMasInfo.setObjectName("comboMasInfo")
         comboMasInfo.setPlaceholderText("Caracteristicas extras.")
         comboMasInfo.addItems(["Idicar que no esta en los documentos.",
                                "Pedir aclaración.",
@@ -495,6 +653,207 @@ class VentanaPrincipal(QMainWindow):
 
         return panel
 
+    # Contenedor para la seccion Entrenar
+    def areaEntrenamiento(self) -> QWidget:
+        panel = QWidget()
+        panel.setObjectName("areaEntrenamiento")
+        panel.setStyleSheet("""
+        QWidget#areaEntrenamiento {
+        }
+        """)
+        panelLayout = QVBoxLayout(panel)
+
+        # Cargamos los componentes al panel.
+        panelLayout.addWidget(self.cargarMaterial())
+        panelLayout.addStretch(1)
+        return panel
+
+    def cargarMaterial(self) -> QWidget:
+        panel = QWidget()
+        panel.setObjectName("cargarMaterial")
+        panel.setContentsMargins(16, 16, 16, 16)
+        panel.setStyleSheet("""
+        QWidget#cargarMaterial {
+            background-color: rgba(38, 46, 51, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+        }
+        QLabel#tituloTarjeta {
+            background-color: transparent;
+            color: #FFFFFF;
+            font-size: 17px;
+            font-weight: 600;
+            font-family: "Inter", "Segoe UI", sans-serif;
+        }
+        QLabel#subtituloTarjeta {
+            background-color: transparent;
+            color: #CFD7DC;
+            font-size: 12px;
+            font-weight: 400;
+            font-family: "Inter", "Segoe UI", sans-serif;
+        }
+        QWidget#contFile {
+            background-color: rgba(20, 23, 28, 0.70);
+            border: 1px dashed rgba(255, 255, 255, 0.30);
+            border-radius: 16px;
+        }
+        QLabel#lblTipo {
+            background-color: transparent;
+            color: #FFFFFF;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: "Inter", "Segoe UI", sans-serif;
+        }
+        QLabel#lblInfoTipo {
+            background-color: transparent;
+            color: #CFD7DC;
+            font-size: 12px;
+            font-weight: 400;
+            font-family: "Inter", "Segoe UI", sans-serif;
+        }
+        QPushButton#btnSeleccionar {
+            background-color: #FFFFFF;
+            color: #0B0C0E;
+            border: none;
+            border-radius: 15px;
+            padding: 6px 18px;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: "Inter", "Segoe UI", sans-serif;
+        }
+        QPushButton#btnSeleccionar:hover {
+            background-color: #F4F6F8;
+        }
+        QPushButton#btnSeleccionar:pressed {
+            background-color: #CFD7DC;
+        }
+       """)
+        panelLayout = QVBoxLayout(panel)
+        panelLayout.setSpacing(16)
+
+        # Cabecera de la tarjeta.
+        cabecera = QVBoxLayout()
+        cabecera.setSpacing(2)
+
+        lblTitulo = QLabel("Cargar y Validar Material")
+        lblTitulo.setObjectName("tituloTarjeta")
+        lblSubTitulo = QLabel("Sube archivos (.pdf, .txt, .md), texto libre.")
+        lblSubTitulo.setObjectName("subtituloTarjeta")
+
+        cabecera.addWidget(lblTitulo)
+        cabecera.addWidget(lblSubTitulo)
+
+        #Agregamos la seccion para agregar el documento.
+        contFile = QWidget()
+        contFile.setObjectName("contFile")
+        contFileLay = QHBoxLayout(contFile)
+        contFileLay.setContentsMargins(20, 20, 20, 20)
+        contFileLay.setSpacing(12)
+
+        icon = QSvgWidget("../assets/icons/file-up.svg")
+        icon.setObjectName("iconArchivo")
+        icon.setFixedSize(28, 28)
+
+        secText = QVBoxLayout()
+        secText.setSpacing(2)
+        lblTipo = QLabel("Arrastra documentos aqui para validarlos.")
+        lblTipo.setObjectName("lblTipo")
+        lblInfoTipo = QLabel("Validacion automatica UTF-8 - Maximo 25MB")
+        lblInfoTipo.setObjectName("lblInfoTipo")
+
+        btnSeleccionar = QPushButton("+ Seleccionar archivos")
+        btnSeleccionar.setObjectName("btnSeleccionar")
+        btnSeleccionar.setMinimumSize(150, 32)
+
+
+
+        secText.addWidget(lblTipo)
+        secText.addWidget(lblInfoTipo)
+        # Los metemos en el widget
+        contFileLay.addWidget(icon)
+        contFileLay.addSpacing(7)
+        contFileLay.addLayout(secText)
+        contFileLay.addStretch()
+        contFileLay.addWidget(btnSeleccionar)
+
+
+
+        panelLayout.addLayout(cabecera)
+        panelLayout.addWidget(contFile)
+        panelLayout.addStretch()
+        return panel
+
+
+    # Contenedor la vista de Descargas.
+    def areaDescarga(self) -> QWidget:
+        panel = QWidget()
+        panelLayout = QVBoxLayout(panel)
+
+        cardModInstalados = self.modelosInstalados()
+
+        panelLayout.addWidget(self.modelosInstalados())
+        panelLayout.addWidget(self.nuevosModelos())
+        panelLayout.addStretch()
+
+        return panel
+
+    def modelosInstalados(self) -> QWidget:
+        panel = QWidget()
+        panelLayout = QVBoxLayout(panel)
+
+        # Cabecera de la tarjeta.
+        cabecera = QHBoxLayout()
+
+        contCabInfo = QVBoxLayout()
+
+        #Titulo y subtitulo de la tarjeta de seccion descarhados.
+        lblTituloDes = QLabel("Modelos locales instalados")
+        lblSubTituloDes = QLabel("Elige qué modelo GGUF ejecuta las respuestas sin conexión a internet.")
+        contCabInfo.addWidget(lblTituloDes)
+        contCabInfo.addWidget(lblSubTituloDes)
+
+        # Info extra de los modelos instalados.
+        lblInfoExtra = QLabel("txt ejem | 3 Instalados 7GB")
+
+        cabecera.addLayout(contCabInfo)
+        cabecera.addStretch()
+        cabecera.addWidget(lblInfoExtra)
+
+        panelLayout.addLayout(cabecera)
+
+        return panel
+
+    def nuevosModelos(self) -> QWidget:
+        panel = QWidget()
+        panelLayout = QVBoxLayout(panel)
+
+        cabecera = QHBoxLayout()
+
+        icono = QSvgWidget("../assets/icons/cloud-download.svg")
+        icono.setObjectName("iconoDownload")
+        icono.setFixedSize(30, 30)
+
+        contCabInfo = QVBoxLayout()
+
+        lblTitCab = QLabel("Descarga nuevos modelos locales.")
+        lblSubCab = QLabel("Para descargar un modelo de IA, busca el modelo especifico de Ollama.")
+
+        contCabInfo.addWidget(lblTitCab)
+        contCabInfo.addWidget(lblSubCab)
+
+        # Link para ir a Ollama.
+        lblLink = QLabel('<a href="https://ollama.com/search?c=local">Ollama</a>')
+
+        # Guardamos los componentes en la cabecera.
+        cabecera.addWidget(icono)
+        cabecera.addLayout(contCabInfo)
+        cabecera.addStretch()
+        cabecera.addWidget(lblLink)
+
+        # Guardamos todo en el layout principal.
+        panelLayout.addLayout(cabecera)
+        return panel
+
 
     # Pie de la aplicación
     def piePagina(self) ->QWidget:
@@ -502,24 +861,23 @@ class VentanaPrincipal(QMainWindow):
         panel.setObjectName("pie")
         panel.setFixedHeight(30)
         panel.setStyleSheet("""
-                QWidget#piePagina {
+                QWidget#pie {
                     background-color: transparent;
                 }
                 QLabel {
-                    color: #A6AC9F;
-                    font-size: 14px;
+                    color: #CFD7DC;
+                    font-size: 12px;
+                    font-family: "Inter", "Segoe UI", sans-serif;
                     background-color: transparent;
-                }
-                QLabel a {
-                    color: #EFF2EA;
-                    text-decoration: none;
                 }
             """)
         panelLayout = QHBoxLayout(panel)
         panelLayout.setContentsMargins(0, 0, 0, 0)
         panelLayout.setSpacing(6)
         lblNombre = QLabel("Hecho con mucho cariño por:")
-        lblGithub = QLabel('<a href="https://github.com/Dabson10">Github | Dabson :3 </a>')
+        lblNombre.setObjectName("lblPie")
+        lblGithub = QLabel('<a href="https://github.com/Dabson10" style="color: #7DD3FC; text-decoration: none;">Github | Dabson :3 </a>')
+        lblGithub.setObjectName("lblGithub")
         lblGithub.setOpenExternalLinks(True)
 
         panelLayout.addStretch()
@@ -555,7 +913,7 @@ class VentanaPrincipal(QMainWindow):
 # Main
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    fontID = QFontDatabase.addApplicationFont("../assets/fonts/PFPixelscriptPro.ttf")
+    fontID = QFontDatabase.addApplicationFont("../assets/fonts/Basteleur-Bold.ttf")
     familias = QFontDatabase.applicationFontFamilies(fontID)
     nombreFuente = familias[0] if familias else "Consolas"
     window = VentanaPrincipal()

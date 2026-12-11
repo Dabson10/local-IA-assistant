@@ -1,15 +1,16 @@
 from pathlib import Path
 from PyQt6.QtWidgets import QWidget
-from PyQt6.QtGui import QPainter, QPixmap, QColor
-from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QPainter, QPixmap, QColor, QPainterPath
+from PyQt6.QtCore import Qt, QRectF
 
 
 class ContenedorPrincipal(QWidget):
     EXTENSIONES_PERMITIDAS = {".png", ".jpg", ".jpeg"}
 
-    def __init__(self, ruta_imagen: str, parent=None):
+    def __init__(self, ruta_imagen: str, radio: int = 24, parent=None):
         """Inicializa el contenedor y carga la imagen de fondo si es válida."""
         super().__init__(parent)
+        self.radio = radio
         self.setObjectName("contenedorPrincipal")
         self.fondo = QPixmap()
         self.cargarFondo(ruta_imagen)
@@ -32,6 +33,12 @@ class ContenedorPrincipal(QWidget):
     def paintEvent(self, event):
         """Pinta el color base y, si existe, la imagen escalada y centrada."""
         painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+
+        path = QPainterPath()
+        rect = QRectF(self.rect())
+        path.addRoundedRect(rect, self.radio, self.radio)
+        painter.setClipPath(path)
 
         # Color de respaldo por si no hay imagen o mientras se cubre el área
         painter.fillRect(self.rect(), QColor("#161814"))
