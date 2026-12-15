@@ -1,4 +1,6 @@
 import sys
+from inspect import stack
+
 from fondo_widget import ContenedorPrincipal
 from paths import ruta_fonts, ruta_imagen, ruta_icono
 from UI.views import PersonalidadView, EntrenamientoView, ChatView, DescargasView
@@ -8,7 +10,8 @@ from PyQt6.QtGui import QIcon
 from PyQt6.QtSvgWidgets import QSvgWidget
 from PyQt6.QtGui import QFontDatabase
 from PyQt6.QtWidgets import (QApplication, QMainWindow, QWidget, QPushButton,
-                             QVBoxLayout, QLabel, QHBoxLayout, QPlainTextEdit)
+                             QVBoxLayout, QLabel, QHBoxLayout, QPlainTextEdit,
+                             QStackedWidget)
 
 
 class VentanaPrincipal(QMainWindow):
@@ -126,24 +129,28 @@ class VentanaPrincipal(QMainWindow):
         btnIdentidad.setIcon(QIcon(ruta_icono("bot.svg")))
         btnIdentidad.setIconSize(QSize(25, 25))
         btnIdentidad.setFixedSize(36, 36)
+        btnIdentidad.clicked.connect(lambda: self.stack.setCurrentIndex(0))
         # Boton para la seccion de entrenamiento.
         btnEntrenar = QPushButton()
         btnEntrenar.setObjectName("btnEntrenar")
         btnEntrenar.setIcon(QIcon(ruta_icono("database.svg")))
         btnEntrenar.setIconSize(QSize(25, 25))
         btnEntrenar.setFixedSize(36, 36)
+        btnEntrenar.clicked.connect(lambda: self.stack.setCurrentIndex(1))
         # Boton para la seccion de chat
         btnChat = QPushButton()
         btnChat.setObjectName("btnChat")
         btnChat.setIcon(QIcon(ruta_icono("message.svg")))
         btnChat.setIconSize(QSize(25, 25))
         btnChat.setFixedSize(36, 36)
+        btnChat.clicked.connect(lambda: self.stack.setCurrentIndex(2))
         # Boton para la seccion de descargas.
         btnDown = QPushButton()
         btnDown.setObjectName("btnDown")
         btnDown.setIcon(QIcon(ruta_icono("download.svg")))
         btnDown.setIconSize(QSize(25, 25))
         btnDown.setFixedSize(36, 36)
+        btnDown.clicked.connect(lambda: stack.setCurrentIndex(3))
 
         panelLayout.addWidget(icon, alignment=Qt.AlignmentFlag.AlignCenter)
         panelLayout.addStretch()
@@ -178,14 +185,22 @@ class VentanaPrincipal(QMainWindow):
         layout.setSpacing(12)
 
         cabeceraCont = self.cabecera()
-        # contenedorBajo = PersonalidadView()
-        # contenedorBajo = EntrenamientoView()
-        # contenedorBajo = ChatView()
-        contenedorBajo = DescargasView()
+
+        self.stack = QStackedWidget(contenedor)
+
+        self.vista_perso = PersonalidadView(self.stack)
+        self.vista_entrenar = EntrenamientoView(self.stack)
+        self.vista_chat = ChatView(self.stack)
+        self.vista_desc = DescargasView(self.stack)
+
+        indicePerso = self.stack.addWidget(self.vista_perso)
+        indiceEntrenar = self.stack.addWidget(self.vista_entrenar)
+        indiceChat = self.stack.addWidget(self.vista_chat)
+        indiceDesc = self.stack.addWidget(self.vista_desc)
 
 
         layout.addWidget(cabeceraCont)
-        layout.addWidget(contenedorBajo)
+        layout.addWidget(self.stack)
         return contenedor
 
     # Cabecera de la app.
