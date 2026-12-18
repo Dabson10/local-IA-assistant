@@ -1,10 +1,11 @@
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QSize
+from PyQt6.QtGui import QIcon
 from PyQt6.QtSvgWidgets import QSvgWidget
-
 from ..paths import *
 from PyQt6.QtWidgets import (
     QHBoxLayout, QLabel, QPlainTextEdit, QPushButton,
-    QVBoxLayout, QWidget, QScrollArea
+    QVBoxLayout, QWidget, QScrollArea, QFrame,
+    QStackedWidget, QGridLayout
 )
 
 class ChatView(QWidget):
@@ -14,6 +15,10 @@ class ChatView(QWidget):
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
+
+        self.chatSeleccionado = dict()
+        self.chats = dict()
+        self.ubicadoEn = 6
 
         layout.addWidget(self.areaChat())
 
@@ -40,6 +45,42 @@ class ChatView(QWidget):
             background-color: rgba(38, 46, 51, 0.75);
             border: 1px solid rgba(255, 255, 255, 0.15);
             border-radius: 16px;
+        }
+        
+        QPushButton#btnCambio {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.20);
+            border-radius: 14px;
+            padding: 6px 14px;
+            font-size: 12px;
+            font-weight: 500;
+            font-family: "Inter", "Segoe UI", sans-serif;
+        }
+        QPushButton#btnCambio:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+        QPushButton#btnCambio[activo="true"] {
+            background-color: rgba(125, 211, 252, 0.18);
+            border: 1px solid rgba(125, 211, 252, 0.45);
+            color: #7DD3FC;
+            font-weight: 600;
+        }
+        QPushButton#btnNuevo {
+            background-color: rgba(20, 23, 28, 0.85);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.20);
+            border-radius: 14px;
+            padding: 6px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: "Inter", "Segoe UI", sans-serif;
+        }
+        QPushButton#btnNuevo:hover {
+            background-color: rgba(255, 255, 255, 0.14);
+        }
+        QPushButton#btnNuevo:pressed {
+            background-color: rgba(255, 255, 255, 0.22);
         }
         QLabel#lblTitCab {
             background-color: transparent;
@@ -85,6 +126,77 @@ class ChatView(QWidget):
         QPushButton#btnEnvio:pressed {
             background-color: #CFD7DC;
         }
+        QFrame#panelCambio {
+            background-color: rgba(24, 29, 33, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 12px;
+        }
+        QWidget#panelHistorial {
+            background-color: rgba(20, 23, 28, 0.60);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+        }
+        QLabel#lblHistEncabezado {
+            background-color: transparent;
+            color: #FFFFFF;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: "Inter", "Segoe UI", sans-serif;
+        }
+        QLabel#lblHistBadge {
+            background-color: rgba(255, 255, 255, 0.10);
+            color: #CFD7DC;
+            border-radius: 10px;
+            padding: 3px 10px;
+            font-size: 11px;
+            font-family: "JetBrains Mono", "Consolas", monospace;
+        }
+        QFrame#cardHistItem {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+        }
+        QFrame#cardHistItem:hover {
+            background-color: rgba(255, 255, 255, 0.10);
+            border: 1px solid rgba(125, 211, 252, 0.40);
+        }
+        QLabel#lblHistTitulo {
+            background-color: transparent;
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: "Inter", "Segoe UI", sans-serif;
+        }
+        QLabel#lblHistPreview {
+            background-color: transparent;
+            color: #CFD7DC;
+            font-size: 12px;
+            font-family: "Inter", "Segoe UI", sans-serif;
+        }
+        QLabel#lblHistMeta {
+            background-color: transparent;
+            color: #7DD3FC;
+            font-size: 11px;
+            font-family: "JetBrains Mono", "Consolas", monospace;
+        }
+        QWidget#cardBienvenida {
+            background-color: rgba(20, 23, 28, 0.80);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+        }
+        QLabel#lblSaludo {
+            background-color: transparent;
+            color: #FFFFFF;
+            font-size: 17px;
+            font-weight: 600;
+            font-family: "Inter", "Segoe UI", sans-serif;
+        }
+        QLabel#lblExplicacion {
+            background-color: transparent;
+            color: #CFD7DC;
+            font-size: 12px;
+            font-family: "Inter", "Segoe UI", sans-serif;
+        }
         """)
         panel.setFixedSize(895, 525)
         panelLayout = QVBoxLayout(panel)
@@ -103,7 +215,25 @@ class ChatView(QWidget):
         contInfoChat.addWidget(lblTitCab)
         contInfoChat.addWidget(lblSubCab)
 
+        contBtnHist = QHBoxLayout()
+        contBtnHist.setSpacing(8)
+
+        self.btnCambio = QPushButton(QIcon(ruta_icono("history.svg")), "Historial")
+        self.btnCambio.setIconSize(QSize(15, 15))
+        self.btnCambio.setObjectName("btnCambio")
+        self.btnCambio.setProperty("activo", False)
+        self.btnCambio.clicked.connect(self.cambiarVista)
+
+        self.btnNuevo = QPushButton(QIcon(ruta_icono("plus.svg")), "Nuevo Chat")
+        self.btnNuevo.setIconSize(QSize(15, 15))
+        self.btnNuevo.setObjectName("btnNuevo")
+
+        contBtnHist.addWidget(self.btnCambio)
+        contBtnHist.addWidget(self.btnNuevo)
+
         cabecera.addLayout(contInfoChat)
+        cabecera.addStretch()
+        cabecera.addLayout(contBtnHist)
 
         # Contenedor con el chat
         scrollArea = self.panelScroll()
@@ -132,13 +262,14 @@ class ChatView(QWidget):
             inpChat.setFixedHeight(nuevo_alto)
 
         inpChat.textChanged.connect(ajustarAltura)
-        btnEnvio = QPushButton("Enviar")
-        btnEnvio.setObjectName("btnEnvio")
-        btnEnvio.setMinimumHeight(38)
+        self.btnEnvio = QPushButton("Enviar")
+        self.btnEnvio.setObjectName("btnEnvio")
+        self.btnEnvio.setMinimumHeight(38)
+        self.btnEnvio.clicked.connect(lambda: self.enviarMensaje(inpChat.toPlainText().strip()))
 
         # Agregamos los componentes a la cabecera.
         contEnvio.addWidget(inpChat)
-        contEnvio.addWidget(btnEnvio, alignment=Qt.AlignmentFlag.AlignBottom)
+        contEnvio.addWidget(self.btnEnvio, alignment=Qt.AlignmentFlag.AlignBottom)
 
         # Agregamos los otros componentes a el layout principal.
         panelLayout.addLayout(cabecera)
@@ -146,34 +277,80 @@ class ChatView(QWidget):
         panelLayout.addLayout(contEnvio)
         return panel
 
+    def mostrarHistorial(self) -> QWidget:
+        panel = QWidget()
+        return panel
 
+    def enviarMensaje(self, mensaje:str) -> None:
+        # Validamos que el mensaje ingresado no este vacio.
+        if mensaje == "":
+            print("Ingrese un mensaje")
+            return
+        # Como no esta vacio entonces procedemos con la pregunta.
+
+
+
+    def panelHistorial(self) -> QWidget:
+        panel = QWidget()
+        panel.setObjectName("panelHistorial")
+        panelLayout = QVBoxLayout(panel)
+        panelLayout.setContentsMargins(16, 16, 16, 16)
+        panelLayout.setSpacing(12)
+
+        cabeceraHist = QHBoxLayout()
+        cabeceraHist.setSpacing(8)
+
+        lblHistEncabezado = QLabel("Historial en cuadrícula")
+        lblHistEncabezado.setObjectName("lblHistEncabezado")
+        lblHistBadge = QLabel(f"SQLite local · {len(self.chats)} chats")
+        lblHistBadge.setObjectName("lblHistBadge")
+
+        cabeceraHist.addWidget(lblHistEncabezado)
+        cabeceraHist.addWidget(lblHistBadge)
+        cabeceraHist.addStretch()
+
+        grid = QGridLayout()
+        grid.setSpacing(12)
+
+        for idx, chat in enumerate(self.chats.values()):
+            card = QFrame()
+            card.setObjectName("cardHistItem")
+            card.setCursor(Qt.CursorShape.PointingHandCursor)
+            cardLayout = QVBoxLayout(card)
+            cardLayout.setContentsMargins(12, 12, 12, 12)
+            cardLayout.setSpacing(6)
+
+            lblTitulo = QLabel(chat["titulo"])
+            lblTitulo.setObjectName("lblHistTitulo")
+            lblTitulo.setWordWrap(True)
+
+            mensajes = chat.get("mensajes", [])
+            preview_texto = mensajes[0]["texto"] if mensajes else "Sin mensajes aún"
+            lblPreview = QLabel(preview_texto)
+            lblPreview.setObjectName("lblHistPreview")
+            lblPreview.setWordWrap(True)
+
+            fecha_corta = chat.get("fecha_actualizacion", "")[:16]
+            lblMeta = QLabel(f"{fecha_corta} · {len(mensajes)} msgs")
+            lblMeta.setObjectName("lblHistMeta")
+
+            cardLayout.addWidget(lblTitulo)
+            cardLayout.addWidget(lblPreview)
+            cardLayout.addStretch()
+            cardLayout.addWidget(lblMeta)
+
+            grid.addWidget(card, idx // 3, idx % 3)
+
+        panelLayout.addLayout(cabeceraHist)
+        panelLayout.addLayout(grid)
+        panelLayout.addStretch()
+        return panel
 
     def panelScroll(self) -> QScrollArea:
         panel = QWidget()
         panel.setObjectName("lienzoChat")
         panelLayout = QVBoxLayout(panel)
         panelLayout.setContentsMargins(0, 4, 8, 4)
-
-        chat = self.obtenerChats()
-
-        #Si el chat esta vacio entonces mostramos el mensaje inicial.
-        if not chat:
-            panelLayout.addWidget(self.mensajeDefault())
-
-
-        """"
-        Para que se muestren los valores del respuestas necesitamos que guardar los valores en algo,
-        en este caso en dos listas, una para las preguntas del usuario y otro para las respuestas.
-        y despues lo recorremos y pintamos con las dos funciones que estab abajo.
-        Mejor sera tener un diccionario y llave meter el nombre del chat y de llave una lsita con el chat.
-        """""
-
-        # Agregamos valores en el contenedor para mostrarlo.
-        # for i in range(1, 2):
-        #     # Usuario
-        #     panelLayout.addWidget(self.mensajeUsuario(f"Como se hace un Hola mundo en python {i}"))
-        #     # Respuesta
-        #     panelLayout.addWidget(self.mensajeIA(f'Se realiza de esta manera: print("hola mundo") {i}', "JOI"))
 
         # Creamos y definimos ScrollArea
         scrollArea = QScrollArea()
@@ -201,41 +378,124 @@ class ChatView(QWidget):
         }
         QScrollBar::add-line:vertical,
         QScrollBar::sub-line:vertical {
-        height: 0px;
+            height: 0px;
         }
         """)
         scrollArea.setWidgetResizable(True)
         scrollArea.setWidget(panel)
 
+        # Cargamos los chats y armamos el stack (chat / historial) dentro del lienzo.
+        self.obtenerChats()
+        self.stack = QStackedWidget(panel)
+
+        self.vistaChat = self.cardMensajeODefault()
+        self.vistaHistorial = self.panelHistorial()
+
+        self.stack.addWidget(self.vistaChat)
+        self.stack.addWidget(self.vistaHistorial)
+        self.stack.setCurrentIndex(0)
+
+        panelLayout.addWidget(self.stack)
+
         return scrollArea
+
+
+    def cambiarVista(self) -> None:
+        mostrandoHistorial = self.stack.currentIndex() == 1
+        if mostrandoHistorial:
+            self.stack.setCurrentIndex(0)
+            self.btnCambio.setText("Historial")
+            self.btnCambio.setProperty("activo", False)
+        else:
+            self.stack.setCurrentIndex(1)
+            self.btnCambio.setText("Regresar")
+            self.btnCambio.setProperty("activo", True)
+
+        self.btnCambio.style().unpolish(self.btnCambio)
+        self.btnCambio.style().polish(self.btnCambio)
+
+
+    def cardMensajeODefault(self) -> QWidget:
+        panel = QWidget()
+        panel.setObjectName("vistaMensajes")
+        panelLayout = QVBoxLayout(panel)
+        panelLayout.setContentsMargins(4, 4, 4, 4)
+        panelLayout.setSpacing(10)
+
+        #Inicialmente el chat abrira en un valor 0.
+        idChat = self.ubicadoEn
+        chatActual = self.chats.get(str(idChat))
+        if idChat == 0 or not chatActual:
+            panelLayout.addWidget(self.mensajeDefault())
+            return panel
+
+        # Aqui plasmamos los mensajes del chat.
+        listaMensajes = chatActual["mensajes"]
+
+        for mensaje in listaMensajes:
+            #Mensaje de usuario
+            panelLayout.addWidget(self.pintarMensaje(mensaje["texto"], mensaje["rol"]))
+
+        panelLayout.addStretch()
+        return panel
+
 
     # Si la lista esta vacia entonces mostrará un mensaje default de
     #no tienes mensaje realiza una pregunta o algo asi.
     def mensajeDefault(self) -> QWidget:
         panel = QWidget()
+        panel.setObjectName("panelBienvenida")
         panelLayout = QVBoxLayout(panel)
         panelLayout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         panelLayout.setContentsMargins(0, 0, 0, 0)
 
+        card = QWidget()
+        card.setObjectName("cardBienvenida")
+        card.setMaximumWidth(460)
+        cardLayout = QVBoxLayout(card)
+        cardLayout.setContentsMargins(24, 24, 24, 24)
+        cardLayout.setSpacing(10)
+        cardLayout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
         # Contenedor del saludo
         contTitulo = QHBoxLayout()
+        contTitulo.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        contTitulo.setSpacing(8)
 
         icono = QSvgWidget(ruta_icono("saludo.svg"))
-        icono.setFixedSize(40,40)
+        icono.setFixedSize(28, 28)
         icono.setObjectName("icono")
 
         lblSaludo = QLabel("Bienvenido David")
+        lblSaludo.setObjectName("lblSaludo")
 
         contTitulo.addWidget(icono)
         contTitulo.addWidget(lblSaludo)
 
         #Contenedor de subtitulo
         lblExplicacion = QLabel("Ingrese una pregunta para iniciar el chat o continue con algun chat pasado")
+        lblExplicacion.setObjectName("lblExplicacion")
+        lblExplicacion.setWordWrap(True)
+        lblExplicacion.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        cardLayout.addLayout(contTitulo)
+        cardLayout.addWidget(lblExplicacion)
 
         panelLayout.addStretch()
-        panelLayout.addLayout(contTitulo)
-        panelLayout.addWidget(lblExplicacion)
+        panelLayout.addWidget(card, alignment=Qt.AlignmentFlag.AlignCenter)
         panelLayout.addStretch()
+        return panel
+
+    # Función que pinta en orden un mensaje.
+    def pintarMensaje(self, mensaje: str, rol: str) -> QWidget:
+        rol_limpio = rol.strip().lower()
+
+        if rol_limpio == "ia":
+            panel = self.mensajeIA(mensaje, "JOI")
+            return panel
+
+        panel = self.mensajeUsuario(mensaje)
+
         return panel
 
     def mensajeUsuario(self, mensaje: str)-> QWidget:
@@ -245,41 +505,51 @@ class ChatView(QWidget):
         QWidget#contMensaje {
             background-color: transparent;
         }
-        QWidget#contMensaje QLabel {
+        QLabel#BurbujaUsuario {
             background-color: #FFFFFF;
             color: #0B0C0E;
             border-radius: 14px;
-            padding: 9px 14px;
+            padding: 10px 14px;
             font-size: 13px;
+            font-weight: 500;
             font-family: "Inter", "Segoe UI", sans-serif;
         }
         """)
         panelLayout = QHBoxLayout(panel)
+        panelLayout.setContentsMargins(0, 2, 0, 2)
 
-        mensaje = QLabel(mensaje)
-        mensaje.setWordWrap(True)
-        mensaje.setObjectName("BurbujaUsuario")
+        lblMensaje = QLabel(mensaje)
+        lblMensaje.setWordWrap(True)
+        lblMensaje.setMaximumWidth(560)
+        lblMensaje.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        lblMensaje.setObjectName("BurbujaUsuario")
         panelLayout.addStretch()
-        panelLayout.addWidget(mensaje)
+        panelLayout.addWidget(lblMensaje)
         return panel
 
     def mensajeIA(self, respuesta: str, nombreIA: str) -> QWidget:
+        contFila = QWidget()
+        contFila.setObjectName("contMensajeIA")
+        filaLayout = QHBoxLayout(contFila)
+        filaLayout.setContentsMargins(0, 2, 0, 2)
+
         panel = QWidget()
         panel.setObjectName("burbujaIA")
+        panel.setMaximumWidth(620)
         panel.setStyleSheet("""
                     QWidget#burbujaIA {
-                        background-color: rgba(20, 23, 28, 0.90);
-                        border: 1px solid rgba(255, 255, 255, 0.14);
+                        background-color: rgba(20, 23, 28, 0.88);
+                        border: 1px solid rgba(255, 255, 255, 0.15);
                         border-radius: 14px;
                     }
-                    QWidget#burbujaIA QLabel#nombreIA {
+                    QLabel#nombreIA {
                         color: #7DD3FC;
                         background-color: transparent;
                         font-size: 11px;
                         font-weight: 600;
                         font-family: "Inter", "Segoe UI", sans-serif;
                     }
-                    QWidget#burbujaIA QLabel#textoIA {
+                    QLabel#textoIA {
                         color: #F4F6F8;
                         background-color: transparent;
                         font-size: 13px;
@@ -287,40 +557,107 @@ class ChatView(QWidget):
                     }
                 """)
         panelLayout = QVBoxLayout(panel)
-
-        panelVLayout = QVBoxLayout()
-        panelVLayout.addSpacing(4)
-        panelVLayout.setContentsMargins(10, 5, 10, 15)
+        panelLayout.setContentsMargins(14, 10, 14, 12)
+        panelLayout.setSpacing(4)
 
         lblRespuestaIA = QLabel(nombreIA)
         lblRespuestaIA.setObjectName("nombreIA")
         lblIaUser = QLabel(respuesta)
         lblIaUser.setObjectName("textoIA")
+        lblIaUser.setWordWrap(True)
+        lblIaUser.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
 
-        panelVLayout.addWidget(lblRespuestaIA)
-        panelVLayout.addWidget(lblIaUser)
+        panelLayout.addWidget(lblRespuestaIA)
+        panelLayout.addWidget(lblIaUser)
 
+        filaLayout.addWidget(panel)
+        filaLayout.addStretch()
+        return contFila
 
-        #Guardamos en el layout
-        # panelLayout.addStretch()
-        panelLayout.addLayout(panelVLayout)
-        return panel
+    # Funcion que obtendra los chats de base de datos, por el momento son planos los datos.
+    def obtenerChats(self) -> None:
 
+        chats_db = {
+            "1": {
+                "id": "1",
+                "titulo": "Hola mundo",
+                "fecha_actualizacion": "2026-12-10 18:20:00",
+                "mensajes": [
+                    {"id": 101, "rol": "Usuario", "texto": "Realiza un hola mundo en python", "orden": 1},
+                    {"id": 102, "rol": "ia", "texto": 'print("Hola mundo")', "orden": 2},
+                ],
+            },
+            "2": {
+                "id": "2",
+                "titulo": "QStackedWidget en PyQt6",
+                "fecha_actualizacion": "2026-12-11 21:05:00",
+                "mensajes": [
+                    {"id": 201, "rol": "Usuario", "texto": "¿Cómo cambio entre el scroll del chat y el historial?", "orden": 1},
+                    {"id": 202, "rol": "ia", "texto": "Usa un QStackedWidget con el área de chat en la página 0 y la vista de historial en la página 1.", "orden": 2},
+                    {"id": 203, "rol": "Usuario", "texto": "¿Y el botón se queda en la cabecera?", "orden": 3},
+                    {"id": 204, "rol": "ia", "texto": "Sí, déjalo en la cabecera y alterna su texto entre Historial y Regresar.", "orden": 4},
+                ],
+            },
+            "3": {
+                "id": "3",
+                "titulo": "Diseño de tablas SQLite",
+                "fecha_actualizacion": "2026-12-12 14:40:00",
+                "mensajes": [
+                    {"id": 301, "rol": "Usuario", "texto": "¿Guardo los PDFs como BLOB en SQLite?", "orden": 1},
+                    {"id": 302, "rol": "ia", "texto": "Mejor copia el archivo a tu carpeta interna y guarda su ruta y metadatos en SQLite.", "orden": 2},
+                    {"id": 303, "rol": "Usuario", "texto": "¿Qué pasa si borro el documento desde la app?", "orden": 3},
+                    {"id": 304, "rol": "ia", "texto": "Eliminas el registro de la base de datos y borras la copia interna en una misma operación.", "orden": 4},
+                ],
+            },
+            "4": {
+                "id": "4",
+                "titulo": "Selección de archivos por lote",
+                "fecha_actualizacion": "2026-12-13 19:15:00",
+                "mensajes": [
+                    {"id": 401, "rol": "Usuario", "texto": "¿Conviene sobrescribir la selección temporal en cada clic?", "orden": 1},
+                    {"id": 402, "rol": "ia", "texto": "Si procesas por lote y persistes en carpeta + SQLite, sobrescribir evita arrastrar lotes viejos.", "orden": 2},
+                ],
+            },
+            "5": {
+                "id": "5",
+                "titulo": "Notas de refactor en cardChat",
+                "fecha_actualizacion": "2026-12-14 22:10:00",
+                "mensajes": [
+                    {"id": 501, "rol": "Usuario", "texto": "Tengo un método a medias antes de panelScroll.", "orden": 1},
+                    {"id": 502, "rol": "ia", "texto": "Completa o separa ese método y guarda la referencia al layout de mensajes para repintar limpio.", "orden": 2},
+                    {"id": 503, "rol": "Usuario", "texto": "¿Cómo evito que se acumulen burbujas al cambiar de chat?", "orden": 3},
+                    {"id": 504, "rol": "ia", "texto": "Limpia los widgets previos del layout antes de insertar los mensajes del chat elegido.", "orden": 4},
+                ],
+            },
+            "6": {
+                "id": "6",
+                "titulo": "Prueba de mensajes largos",
+                "fecha_actualizacion": "2026-12-15 23:00:00",
+                "mensajes": [
+                    {"id": 601,
+                    "rol": "Usuario",
+                     "texto": "Probando cómo se ve un chat con varias respuestas seguidas.",
+                     "orden": 1},
+                    {"id": 602,
+                     "rol": "ia",
+                     "texto": "Revisa márgenes, espaciado entre burbujas y comportamiento del scroll vertical.",
+                     "orden": 2},
+                    {"id": 603,
+                     "rol": "Usuario",
+                     "texto": "Listo, ya puedo iterar sobre mensajes para pintarlos.",
+                     "orden": 3},
+                    {"id": 604,
+                     "rol": "ia",
+                     "texto": "Recorre cada ítem según su rol y llama a mensajeUsuario o mensajeIA según corresponda.",
+                     "orden": 4},
+                    {"id": 605, "rol": "Usuario", "texto": "¿Qué pasa si el texto de la burbuja es muy largo o tiene varias líneas?", "orden": 5},
+                    {"id": 606, "rol": "ia", "texto": "Con ajuste de línea activo crece hacia abajo y el scroll vertical te permite bajar sin deformar la tarjeta.", "orden": 6},
 
-    # Obtener chats de BD.
-    def obtenerChats(self) -> dict[str, list]:
+                ],
+            },
+        }
+        self.chats = chats_db
 
-        # chat = {
-        #     "chat1" : {
-        #         "titulo" : "Hola mundo",
-        #         "mensajes" : [
-        #             {"rol" : "Usuario", "texto" : "Realiza un hola mundo en python"},
-        #             {"rol" : "ia", "texto" : "print(hola mundo)"}
-        #         ]
-        #     }
-        # }
-        chat = {}
-        return chat
 
 
 

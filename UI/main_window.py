@@ -1,10 +1,13 @@
 import sys
-from inspect import stack
-
-from fondo_widget import ContenedorPrincipal
-from paths import ruta_fonts, ruta_imagen, ruta_icono
-from UI.views import PersonalidadView, EntrenamientoView, ChatView, DescargasView
 from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from UI.fondo_widget import ContenedorPrincipal
+from UI.paths import ruta_fonts, ruta_imagen, ruta_icono
+from UI.views import PersonalidadView, EntrenamientoView, ChatView, DescargasView
 from PyQt6.QtCore import Qt, QSize
 from PyQt6.QtGui import QIcon
 from PyQt6.QtSvgWidgets import QSvgWidget
@@ -124,42 +127,55 @@ class VentanaPrincipal(QMainWindow):
         icon.setObjectName("iconoMarca")
         icon.setFixedSize(30, 30)
         # Boton para la seccion de identidad
-        btnIdentidad = QPushButton()
-        btnIdentidad.setObjectName("btnIdentidad")
-        btnIdentidad.setIcon(QIcon(ruta_icono("bot.svg")))
-        btnIdentidad.setIconSize(QSize(25, 25))
-        btnIdentidad.setFixedSize(36, 36)
-        btnIdentidad.clicked.connect(lambda: self.stack.setCurrentIndex(0))
+        self.btnIdentidad = QPushButton()
+        self.btnIdentidad.setObjectName("btnIdentidad")
+        self.btnIdentidad.setIcon(QIcon(ruta_icono("bot.svg")))
+        self.btnIdentidad.setIconSize(QSize(25, 25))
+        self.btnIdentidad.setFixedSize(36, 36)
+        self.btnIdentidad.setProperty("activo", True)
+        self.btnIdentidad.clicked.connect(lambda: self.cambiarSeccion(0, self.btnIdentidad))
         # Boton para la seccion de entrenamiento.
-        btnEntrenar = QPushButton()
-        btnEntrenar.setObjectName("btnEntrenar")
-        btnEntrenar.setIcon(QIcon(ruta_icono("database.svg")))
-        btnEntrenar.setIconSize(QSize(25, 25))
-        btnEntrenar.setFixedSize(36, 36)
-        btnEntrenar.clicked.connect(lambda: self.stack.setCurrentIndex(1))
+        self.btnEntrenar = QPushButton()
+        self.btnEntrenar.setObjectName("btnEntrenar")
+        self.btnEntrenar.setIcon(QIcon(ruta_icono("database-config.svg")))
+        self.btnEntrenar.setIconSize(QSize(25, 25))
+        self.btnEntrenar.setFixedSize(36, 36)
+        self.btnEntrenar.setProperty("activo", False)
+        self.btnEntrenar.clicked.connect(lambda: self.cambiarSeccion(1, self.btnEntrenar))
         # Boton para la seccion de chat
-        btnChat = QPushButton()
-        btnChat.setObjectName("btnChat")
-        btnChat.setIcon(QIcon(ruta_icono("message.svg")))
-        btnChat.setIconSize(QSize(25, 25))
-        btnChat.setFixedSize(36, 36)
-        btnChat.clicked.connect(lambda: self.stack.setCurrentIndex(2))
+        self.btnChat = QPushButton()
+        self.btnChat.setObjectName("btnChat")
+        self.btnChat.setIcon(QIcon(ruta_icono("message.svg")))
+        self.btnChat.setIconSize(QSize(25, 25))
+        self.btnChat.setFixedSize(36, 36)
+        self.btnChat.setProperty("activo", False)
+        self.btnChat.clicked.connect(lambda: self.cambiarSeccion(2, self.btnChat))
         # Boton para la seccion de descargas.
-        btnDown = QPushButton()
-        btnDown.setObjectName("btnDown")
-        btnDown.setIcon(QIcon(ruta_icono("download.svg")))
-        btnDown.setIconSize(QSize(25, 25))
-        btnDown.setFixedSize(36, 36)
-        btnDown.clicked.connect(lambda: stack.setCurrentIndex(3))
+        self.btnDown = QPushButton()
+        self.btnDown.setObjectName("btnDown")
+        self.btnDown.setIcon(QIcon(ruta_icono("download.svg")))
+        self.btnDown.setIconSize(QSize(25, 25))
+        self.btnDown.setFixedSize(36, 36)
+        self.btnDown.setProperty("activo", False)
+        self.btnDown.clicked.connect(lambda: self.cambiarSeccion(3, self.btnDown))
+
+        self.botonesNav = [self.btnIdentidad, self.btnEntrenar, self.btnChat, self.btnDown]
 
         panelLayout.addWidget(icon, alignment=Qt.AlignmentFlag.AlignCenter)
         panelLayout.addStretch()
-        panelLayout.addWidget(btnIdentidad, alignment=Qt.AlignmentFlag.AlignCenter)
-        panelLayout.addWidget(btnEntrenar, alignment=Qt.AlignmentFlag.AlignCenter)
-        panelLayout.addWidget(btnChat, alignment=Qt.AlignmentFlag.AlignCenter)
+        panelLayout.addWidget(self.btnIdentidad, alignment=Qt.AlignmentFlag.AlignCenter)
+        panelLayout.addWidget(self.btnEntrenar, alignment=Qt.AlignmentFlag.AlignCenter)
+        panelLayout.addWidget(self.btnChat, alignment=Qt.AlignmentFlag.AlignCenter)
         panelLayout.addStretch(115)
-        panelLayout.addWidget(btnDown, alignment=Qt.AlignmentFlag.AlignCenter)
+        panelLayout.addWidget(self.btnDown, alignment=Qt.AlignmentFlag.AlignCenter)
         return panel
+
+    def cambiarSeccion(self, indice: int, botonActivo: QPushButton) -> None:
+        self.stack.setCurrentIndex(indice)
+        for boton in self.botonesNav:
+            boton.setProperty("activo", boton is botonActivo)
+            boton.style().unpolish(boton)
+            boton.style().polish(boton)
 
     #Contenedor que mostrara la cabecera y las otras ventanas de cada sección
     def contenedorPrincipal(self) -> QWidget:

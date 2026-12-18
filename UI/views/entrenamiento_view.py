@@ -1,8 +1,13 @@
+from tabnanny import check
+
 from PyQt6.QtSvgWidgets import QSvgWidget
+import os
+import platform
+import subprocess
 from ..paths import *
 from PyQt6.QtWidgets import (
     QHBoxLayout, QLabel, QPushButton, QVBoxLayout,
-    QWidget,
+    QWidget, QFileDialog
 )
 
 class EntrenamientoView(QWidget):
@@ -121,10 +126,10 @@ class EntrenamientoView(QWidget):
         lblInfoTipo = QLabel("Validacion automatica UTF-8 - Maximo 25MB")
         lblInfoTipo.setObjectName("lblInfoTipo")
 
-        btnSeleccionar = QPushButton("+ Seleccionar archivos")
-        btnSeleccionar.setObjectName("btnSeleccionar")
-        btnSeleccionar.setMinimumSize(150, 32)
-
+        self.btnSeleccionar = QPushButton("+ Seleccionar archivos")
+        self.btnSeleccionar.setObjectName("btnSeleccionar")
+        self.btnSeleccionar.setMinimumSize(150, 32)
+        self.btnSeleccionar.clicked.connect(self.abrirCarpeta)
 
 
         secText.addWidget(lblTipo)
@@ -134,11 +139,36 @@ class EntrenamientoView(QWidget):
         contFileLay.addSpacing(7)
         contFileLay.addLayout(secText)
         contFileLay.addStretch()
-        contFileLay.addWidget(btnSeleccionar)
-
+        contFileLay.addWidget(self.btnSeleccionar)
 
 
         panelLayout.addLayout(cabecera)
         panelLayout.addWidget(contFile)
         panelLayout.addStretch()
         return panel
+
+    def abrirCarpeta(self) -> None:
+        # Establecemos una ruta por default.
+        rutaExpandida = os.path.expanduser("~/Documents")
+        rutaDefinida = os.path.abspath(rutaExpandida)
+        filtros = "Todos los archivos (*);; Documentos (*.pdf *.docx *.xlsx *.xls *.xlsm);;Imágenes (*.png *.jpg *.jpeg)"
+
+        # Si no se encuentra mostramos error y regresamos antes que se arruine todo.
+
+
+        archivos, _ = QFileDialog.getOpenFileNames(
+            self,
+            "Seleccione archivos.",
+            rutaDefinida,
+            filtros
+        )
+
+        if not archivos:
+            print("No se selecciono ningun archivo")
+            return
+
+        self.archivosSelec = archivos
+        print(f"Archivos seleccionados: {len(self.archivosSelec)}")
+        for ruta in archivos:
+            print(" -", ruta)
+        #Despues de tener los archivos estos se mueven en la carpeta dentro de la app y se guarda la ubicación de estos archivos.
