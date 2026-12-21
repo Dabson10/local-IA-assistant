@@ -69,6 +69,26 @@ QLabel#titulo {
     padding: 0px;
 }
 
+QLabel#lblTagSeccion {
+    background-color: rgba(125, 211, 252, 0.14);
+    color: #7DD3FC;
+    border: 1px solid rgba(125, 211, 252, 0.30);
+    border-radius: 12px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+QLabel#lblTagModelo {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #CFD7DC;
+    border-radius: 12px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-family: "JetBrains Mono", "Consolas", monospace;
+}
+
 QLabel#lblEstado {
     background-color: rgba(255, 255, 255, 0.10);
     color: #6EE7B7;
@@ -77,6 +97,42 @@ QLabel#lblEstado {
     font-size: 12px;
     font-weight: 500;
     font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+QLabel#lblEstado[estado="cyan"] {
+    color: #7DD3FC;
+}
+
+QLabel#lblEstado[estado="amber"] {
+    color: #FCD34D;
+}
+
+QWidget#barraPersonalidad {
+    background-color: rgba(20, 23, 28, 0.80);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+}
+
+QLabel#lblSeccionPerso {
+    background-color: transparent;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+QLabel#lblEstadoPerso {
+    background-color: rgba(255, 255, 255, 0.10);
+    color: #6EE7B7;
+    border-radius: 12px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+QLabel#lblEstadoPerso[estado="pendiente"] {
+    color: #FCD34D;
 }
 
 QPushButton#restablecer {
@@ -173,12 +229,19 @@ QWidget#contSprite {
     border-radius: 16px;
 }
 
-QLabel#lblSubir {
+QPushButton#btnSubirSprite {
     background-color: transparent;
     color: #7DD3FC;
+    border: none;
+    padding: 2px 4px;
     font-size: 12px;
     font-weight: 500;
     font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+QPushButton#btnSubirSprite:hover {
+    text-decoration: underline;
+    color: #BAE6FD;
 }
 
 QLineEdit#inNombre {
@@ -199,7 +262,9 @@ QLineEdit#inNombre:focus {
 }
 
 QComboBox#combHablar,
-QComboBox#combGenero {
+QComboBox#combGenero,
+QComboBox#combTrato,
+QComboBox#combExtension {
     background-color: rgba(27, 32, 36, 0.90);
     color: #FFFFFF;
     border: 1px solid rgba(255, 255, 255, 0.20);
@@ -273,6 +338,10 @@ QComboBox#combHablar:focus,
 QComboBox#combHablar:on,
 QComboBox#combGenero:focus,
 QComboBox#combGenero:on,
+QComboBox#combTrato:focus,
+QComboBox#combTrato:on,
+QComboBox#combExtension:focus,
+QComboBox#combExtension:on,
 QComboBox#comboMasInfo:focus,
 QComboBox#comboMasInfo:on {
     border: 1px solid #7DD3FC;
@@ -280,6 +349,8 @@ QComboBox#comboMasInfo:on {
 
 QComboBox#combHablar::drop-down,
 QComboBox#combGenero::drop-down,
+QComboBox#combTrato::drop-down,
+QComboBox#combExtension::drop-down,
 QComboBox#comboMasInfo::drop-down {
     border: none;
     width: 24px;
@@ -287,6 +358,8 @@ QComboBox#comboMasInfo::drop-down {
 
 QComboBox#combHablar QAbstractItemView,
 QComboBox#combGenero QAbstractItemView,
+QComboBox#combTrato QAbstractItemView,
+QComboBox#combExtension QAbstractItemView,
 QComboBox#comboMasInfo QAbstractItemView {
     background-color: #14171C;
     color: #F4F6F8;
@@ -297,11 +370,185 @@ QComboBox#comboMasInfo QAbstractItemView {
     outline: 0;
 }
 
+QWidget#contArchivoPersona {
+    background-color: rgba(27, 32, 36, 0.80);
+    border: 1px dashed rgba(255, 255, 255, 0.30);
+    border-radius: 10px;
+}
+
+QLabel#lblArchivoRol {
+    background-color: transparent;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+QLabel#lblArchivoRolSub {
+    background-color: transparent;
+    color: #CFD7DC;
+    font-size: 11px;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+QPushButton#btnSubirRol {
+    background-color: #FFFFFF;
+    color: #0B0C0E;
+    border: none;
+    border-radius: 12px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+QPushButton#btnSubirRol:hover {
+    background-color: #F4F6F8;
+}
+
+QWidget#docsEntrenadosView,
+QWidget#materialCargadoView {
+    background-color: rgba(20, 23, 28, 0.90);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+}
+
+QLabel#lblDocsTitulo,
+QLabel#lblMatTitulo {
+    background-color: transparent;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+QLabel#lblDocsDot {
+    background-color: #6EE7B7;
+    border-radius: 5px;
+}
+
+QPushButton#btnAgregarDoc {
+    background-color: transparent;
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    border-radius: 12px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+QPushButton#btnAgregarDoc:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+QWidget#chipDocEntrenado,
+QWidget#itemMaterial,
+QWidget#filaModeloDescarga {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 10px;
+}
+
+QLabel#lblDocNombre,
+QLabel#lblItemMatNombre {
+    background-color: transparent;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+QLabel#lblDocMeta,
+QLabel#lblItemMatInfo {
+    background-color: transparent;
+    color: #CFD7DC;
+    font-size: 11px;
+    font-family: "JetBrains Mono", "Consolas", monospace;
+}
+
+QLabel#lblDocCheck {
+    background-color: #FFFFFF;
+    color: #0B0C0E;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
 /* Sección Entrenamiento */
+QWidget#contToggleMaterial {
+    background-color: rgba(20, 23, 28, 0.80);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+}
+
+QPushButton#btnModoArchivos,
+QPushButton#btnModoTexto {
+    background-color: transparent;
+    color: #CFD7DC;
+    border: none;
+    border-radius: 12px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+QPushButton#btnModoArchivos:hover,
+QPushButton#btnModoTexto:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+}
+
+QPushButton#btnModoArchivos[activo="true"],
+QPushButton#btnModoTexto[activo="true"] {
+    background-color: #FFFFFF;
+    color: #0B0C0E;
+    font-weight: 600;
+}
+
 QWidget#contFile {
     background-color: rgba(20, 23, 28, 0.70);
     border: 1px dashed rgba(255, 255, 255, 0.30);
     border-radius: 16px;
+}
+
+QWidget#contTextoLibre {
+    background-color: rgba(20, 23, 28, 0.70);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+}
+
+QPlainTextEdit#boxTextoLibre {
+    background-color: rgba(27, 32, 36, 0.90);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-family: "Inter", "Segoe UI", sans-serif;
+    selection-background-color: #7DD3FC;
+    selection-color: #0B0C0E;
+}
+
+QPlainTextEdit#boxTextoLibre:focus {
+    border: 1px solid #7DD3FC;
+}
+
+QLabel#lblMatBadge {
+    background-color: rgba(255, 255, 255, 0.10);
+    color: #6EE7B7;
+    border-radius: 10px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-family: "JetBrains Mono", "Consolas", monospace;
+}
+
+QLabel#lblMatVacio {
+    background-color: transparent;
+    color: #CFD7DC;
+    font-size: 12px;
+    font-family: "Inter", "Segoe UI", sans-serif;
 }
 
 QLabel#lblTipo {
@@ -320,7 +567,8 @@ QLabel#lblInfoTipo {
     font-family: "Inter", "Segoe UI", sans-serif;
 }
 
-QPushButton#btnSeleccionar {
+QPushButton#btnSeleccionar,
+QPushButton#btnAgregarTexto {
     background-color: #FFFFFF;
     color: #0B0C0E;
     border: none;
@@ -331,11 +579,13 @@ QPushButton#btnSeleccionar {
     font-family: "Inter", "Segoe UI", sans-serif;
 }
 
-QPushButton#btnSeleccionar:hover {
+QPushButton#btnSeleccionar:hover,
+QPushButton#btnAgregarTexto:hover {
     background-color: #F4F6F8;
 }
 
-QPushButton#btnSeleccionar:pressed {
+QPushButton#btnSeleccionar:pressed,
+QPushButton#btnAgregarTexto:pressed {
     background-color: #CFD7DC;
 }
 
@@ -463,6 +713,11 @@ QFrame#cardHistItem:hover {
     border: 1px solid rgba(125, 211, 252, 0.40);
 }
 
+QFrame#cardHistItem[activo="true"] {
+    background-color: rgba(125, 211, 252, 0.12);
+    border: 1px solid rgba(125, 211, 252, 0.55);
+}
+
 QLabel#lblHistTitulo {
     background-color: transparent;
     color: #FFFFFF;
@@ -561,6 +816,94 @@ QLabel#lblLink {
 
 QLabel#lblLink:hover {
     background-color: rgba(125, 211, 252, 0.15);
+}
+
+QWidget#cardModeloInstalado {
+    background-color: rgba(20, 23, 28, 0.70);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+}
+
+QWidget#cardModeloInstalado[activo="true"] {
+    background-color: rgba(20, 23, 28, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.30);
+}
+
+QLabel#lblNombreModelo,
+QLabel#lblNombreDescarga {
+    background-color: transparent;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: "JetBrains Mono", "Consolas", monospace;
+}
+
+QLabel#lblModeloActivo {
+    background-color: rgba(255, 255, 255, 0.10);
+    color: #6EE7B7;
+    border-radius: 10px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 500;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+QLabel#lblDescModelo,
+QLabel#lblDescDescarga {
+    background-color: transparent;
+    color: #CFD7DC;
+    font-size: 12px;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+QPushButton#btnActivarModelo {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    border-radius: 13px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+QPushButton#btnActivarModelo:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+QPushButton#btnActivarModelo[activo="true"] {
+    background-color: #FFFFFF;
+    color: #0B0C0E;
+    border: none;
+    font-weight: 600;
+}
+
+QPushButton#btnDescargarModelo {
+    background-color: #FFFFFF;
+    color: #0B0C0E;
+    border: none;
+    border-radius: 14px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+QPushButton#btnDescargarModelo:hover {
+    background-color: #F4F6F8;
+}
+
+QPushButton#btnDescargarModelo[instalado="true"] {
+    background-color: rgba(255, 255, 255, 0.10);
+    color: #6EE7B7;
+}
+
+QScrollArea#scrollPersonalidad,
+QScrollArea#scrollDescarga,
+QWidget#lienzoPersonalidad,
+QWidget#lienzoDescarga {
+    background-color: transparent;
+    border: none;
 }
 
 /* Pie de página */

@@ -1,7 +1,8 @@
-from PyQt6.QtCore import Qt, QSize
-from PyQt6.QtGui import QIcon
+from PyQt6.QtCore import Qt, QSize, pyqtSignal
+from PyQt6.QtGui import QIcon, QMouseEvent
 from PyQt6.QtSvgWidgets import QSvgWidget
 from ..paths import *
+from .Widget import CardHistorial
 from PyQt6.QtWidgets import (
     QHBoxLayout, QLabel, QPlainTextEdit, QPushButton,
     QVBoxLayout, QWidget, QScrollArea, QFrame,
@@ -18,9 +19,9 @@ class ChatView(QWidget):
 
         self.chatSeleccionado = dict()
         self.chats = dict()
-        self.ubicadoEn = 6
-
+        self.ubicadoEn = 0
         layout.addWidget(self.areaChat())
+        self.crearNuevoChat()
 
     def areaChat(self) -> QWidget:
         panel = QWidget()
@@ -31,9 +32,9 @@ class ChatView(QWidget):
         }
         """)
         panelLayout = QVBoxLayout(panel)
+        panelLayout.setContentsMargins(0, 0, 0, 0)
 
         panelLayout.addWidget(self.cardChat())
-        panelLayout.addStretch()
         return panel
 
     def cardChat(self) -> QWidget:
@@ -160,6 +161,10 @@ class ChatView(QWidget):
             background-color: rgba(255, 255, 255, 0.10);
             border: 1px solid rgba(125, 211, 252, 0.40);
         }
+        QFrame#cardHistItem[activo="true"] {
+            background-color: rgba(125, 211, 252, 0.12);
+            border: 1px solid rgba(125, 211, 252, 0.55);
+        }
         QLabel#lblHistTitulo {
             background-color: transparent;
             color: #FFFFFF;
@@ -198,7 +203,7 @@ class ChatView(QWidget):
             font-family: "Inter", "Segoe UI", sans-serif;
         }
         """)
-        panel.setFixedSize(895, 525)
+        panel.setMinimumHeight(480)
         panelLayout = QVBoxLayout(panel)
         panelLayout.setSpacing(14)
 
@@ -207,13 +212,13 @@ class ChatView(QWidget):
         contInfoChat = QVBoxLayout()
         contInfoChat.setSpacing(2)
 
-        lblTitCab = QLabel("Nombre IA >|< Chat de prueba")
-        lblTitCab.setObjectName("lblTitCab")
-        lblSubCab = QLabel("Tono didactico y claro >|< 3 fuentes activas.")
-        lblSubCab.setObjectName("lblSubCab")
+        self.lblTitCab = QLabel("Nombre IA >|< Chat de prueba")
+        self.lblTitCab.setObjectName("lblTitCab")
+        self.lblSubCab = QLabel("Tono didactico y claro >|< 3 fuentes activas.")
+        self.lblSubCab.setObjectName("lblSubCab")
 
-        contInfoChat.addWidget(lblTitCab)
-        contInfoChat.addWidget(lblSubCab)
+        contInfoChat.addWidget(self.lblTitCab)
+        contInfoChat.addWidget(self.lblSubCab)
 
         contBtnHist = QHBoxLayout()
         contBtnHist.setSpacing(8)
@@ -227,6 +232,7 @@ class ChatView(QWidget):
         self.btnNuevo = QPushButton(QIcon(ruta_icono("plus.svg")), "Nuevo Chat")
         self.btnNuevo.setIconSize(QSize(15, 15))
         self.btnNuevo.setObjectName("btnNuevo")
+        self.btnNuevo.clicked.connect(self.crearNuevoChat)
 
         contBtnHist.addWidget(self.btnCambio)
         contBtnHist.addWidget(self.btnNuevo)
@@ -286,9 +292,26 @@ class ChatView(QWidget):
         if mensaje == "":
             print("Ingrese un mensaje")
             return
+
+        #Ahora debemos de enviar un mensaje, pero antes debemos saber si es para un chat nuevo
+        # o uno ya existente.
+        print(f"Se guardara chat en: {self.ubicadoEn}")
+
+        mensajes = self.chats[self.ubicadoEn]["mensajes"]
+
+        print(mensajes)
+        mensajes.append({
+            "id" : self.ubicadoEn,
+            "rol": "usuario",
+            "texto": mensaje,
+            "orden": self.ubicadoEn
+        })
+        print(f"2. {mensajes}")
+        self.recargarMensajes()
+
+
+
         # Como no esta vacio entonces procedemos con la pregunta.
-
-
 
     def panelHistorial(self) -> QWidget:
         panel = QWidget()
@@ -302,20 +325,37 @@ class ChatView(QWidget):
 
         lblHistEncabezado = QLabel("Historial en cuadrícula")
         lblHistEncabezado.setObjectName("lblHistEncabezado")
-        lblHistBadge = QLabel(f"SQLite local · {len(self.chats)} chats")
-        lblHistBadge.setObjectName("lblHistBadge")
+        self.lblHistBadge = QLabel(f"SQLite local · {len(self.chats)} chats")
+        self.lblHistBadge.setObjectName("lblHistBadge")
 
         cabeceraHist.addWidget(lblHistEncabezado)
-        cabeceraHist.addWidget(lblHistBadge)
+        cabeceraHist.addWidget(self.lblHistBadge)
         cabeceraHist.addStretch()
 
-        grid = QGridLayout()
-        grid.setSpacing(12)
+        self.gridHistorial = QGridLayout()
+        self.gridHistorial.setSpacing(12)
+        self.poblarGridHistorial()
 
-        for idx, chat in enumerate(self.chats.values()):
-            card = QFrame()
-            card.setObjectName("cardHistItem")
-            card.setCursor(Qt.CursorShape.PointingHandCursor)
+        panelLayout.addLayout(cabeceraHist)
+        panelLayout.addLayout(self.gridHistorial)
+        panelLayout.addStretch()
+        return panel
+
+    def poblarGridHistorial(self) -> None:
+        while self.gridHistorial.count():
+            item = self.gridHistorial.takeAt(0)
+            widget = item.widget()
+            if widget is not None:
+                widget.setParent(None)
+                widget.deleteLater()
+
+        self.lblHistBadge.setText(f"SQLite local · {len(self.chats)} chats")
+
+        for idx, (chat_id, chat) in enumerate(self.chats.items()):
+            card = CardHistorial(str(chat_id))
+            card.setProperty("activo", str(chat_id) == str(self.ubicadoEn))
+            card.seleccionada.connect(self.seleccionarChat)
+
             cardLayout = QVBoxLayout(card)
             cardLayout.setContentsMargins(12, 12, 12, 12)
             cardLayout.setSpacing(6)
@@ -339,12 +379,7 @@ class ChatView(QWidget):
             cardLayout.addStretch()
             cardLayout.addWidget(lblMeta)
 
-            grid.addWidget(card, idx // 3, idx % 3)
-
-        panelLayout.addLayout(cabeceraHist)
-        panelLayout.addLayout(grid)
-        panelLayout.addStretch()
-        return panel
+            self.gridHistorial.addWidget(card, idx // 3, idx % 3)
 
     def panelScroll(self) -> QScrollArea:
         panel = QWidget()
@@ -353,9 +388,9 @@ class ChatView(QWidget):
         panelLayout.setContentsMargins(0, 4, 8, 4)
 
         # Creamos y definimos ScrollArea
-        scrollArea = QScrollArea()
-        scrollArea.setObjectName("scrollChat")
-        scrollArea.setStyleSheet("""
+        self.scrollArea = QScrollArea()
+        self.scrollArea.setObjectName("scrollChat")
+        self.scrollArea.setStyleSheet("""
         QWidget#lienzoChat {
             background-color: transparent;
         }
@@ -381,8 +416,8 @@ class ChatView(QWidget):
             height: 0px;
         }
         """)
-        scrollArea.setWidgetResizable(True)
-        scrollArea.setWidget(panel)
+        self.scrollArea.setWidgetResizable(True)
+        self.scrollArea.setWidget(panel)
 
         # Cargamos los chats y armamos el stack (chat / historial) dentro del lienzo.
         self.obtenerChats()
@@ -397,46 +432,91 @@ class ChatView(QWidget):
 
         panelLayout.addWidget(self.stack)
 
-        return scrollArea
+        return self.scrollArea
 
-
-    def cambiarVista(self) -> None:
-        mostrandoHistorial = self.stack.currentIndex() == 1
-        if mostrandoHistorial:
-            self.stack.setCurrentIndex(0)
-            self.btnCambio.setText("Historial")
-            self.btnCambio.setProperty("activo", False)
-        else:
+    def actualizarVistaHistorial(self, mostrar: bool) -> None:
+        if mostrar:
+            self.poblarGridHistorial()
             self.stack.setCurrentIndex(1)
             self.btnCambio.setText("Regresar")
             self.btnCambio.setProperty("activo", True)
+        else:
+            self.stack.setCurrentIndex(0)
+            self.btnCambio.setText("Historial")
+            self.btnCambio.setProperty("activo", False)
 
         self.btnCambio.style().unpolish(self.btnCambio)
         self.btnCambio.style().polish(self.btnCambio)
+        self.scrollArea.verticalScrollBar().setValue(0)
 
+    def cambiarVista(self) -> None:
+        mostrandoHistorial = self.stack.currentIndex() == 1
+        self.actualizarVistaHistorial(not mostrandoHistorial)
+
+    def seleccionarChat(self, chat_id: str) -> None:
+        self.ubicadoEn = chat_id
+        self.chatSeleccionado = self.chats.get(str(chat_id), {})
+        self.recargarMensajes()
+        self.actualizarVistaHistorial(False)
+
+    # Funcion que valida el ultimo espacio del chat.
+    def crearNuevoChat(self) -> None:
+        # Obtenemos el ultimo chat y si este no tiene mensajes entonces lo mostramos.
+        if self.chats:
+            ultimoId, ultimoChat = next(reversed(self.chats.items()))
+            if not ultimoChat.get("mensajes"):
+                self.ubicadoEn = ultimoId
+                self.chatSeleccionado = ultimoId
+                self.recargarMensajes()
+                self.poblarGridHistorial()
+                self.actualizarVistaHistorial(False)
+                return
+        # Si no hay chats nuevos o vacios, entonces creamos uno nuevo.
+        ids_numericos = [int(k) for k in self.chats if str(k).isdigit()]
+        nuevo_id = str(max(ids_numericos, default=0) + 1)
+        self.chats[nuevo_id] = {
+            "id": nuevo_id,
+            "titulo": f"Nuevo chat {nuevo_id}",
+            "fecha_actualizacion": "Ahora",
+            "mensajes": [],
+        }
+        self.ubicadoEn = nuevo_id
+        self.chatSeleccionado = self.chats[nuevo_id]
+        self.recargarMensajes()
+        self.poblarGridHistorial()
+        self.actualizarVistaHistorial(False)
+
+    def recargarMensajes(self) -> None:
+        while self.layoutMensajes.count():
+            item = self.layoutMensajes.takeAt(0)
+            widget = item.widget()
+            if widget is not None:
+                widget.setParent(None)
+                widget.deleteLater()
+
+        idChat = self.ubicadoEn
+        chatActual = self.chats.get(str(idChat))
+        if chatActual:
+            self.lblTitCab.setText(f"JOI · {chatActual['titulo']}")
+        else:
+            self.lblTitCab.setText("Nombre IA >|< Chat de prueba")
+
+        if idChat == 0 or not chatActual or not chatActual.get("mensajes"):
+            self.layoutMensajes.addWidget(self.mensajeDefault())
+            return
+
+        for mensaje in chatActual["mensajes"]:
+            self.layoutMensajes.addWidget(self.pintarMensaje(mensaje["texto"], mensaje["rol"]))
+
+        self.layoutMensajes.addStretch()
 
     def cardMensajeODefault(self) -> QWidget:
         panel = QWidget()
         panel.setObjectName("vistaMensajes")
-        panelLayout = QVBoxLayout(panel)
-        panelLayout.setContentsMargins(4, 4, 4, 4)
-        panelLayout.setSpacing(10)
-
-        #Inicialmente el chat abrira en un valor 0.
-        idChat = self.ubicadoEn
-        chatActual = self.chats.get(str(idChat))
-        if idChat == 0 or not chatActual:
-            panelLayout.addWidget(self.mensajeDefault())
-            return panel
-
-        # Aqui plasmamos los mensajes del chat.
-        listaMensajes = chatActual["mensajes"]
-
-        for mensaje in listaMensajes:
-            #Mensaje de usuario
-            panelLayout.addWidget(self.pintarMensaje(mensaje["texto"], mensaje["rol"]))
-
-        panelLayout.addStretch()
+        self.layoutMensajes = QVBoxLayout(panel)
+        self.layoutMensajes.setContentsMargins(4, 4, 4, 4)
+        self.layoutMensajes.setSpacing(10)
+        self.recargarMensajes()
         return panel
 
 
@@ -577,48 +657,9 @@ class ChatView(QWidget):
     # Funcion que obtendra los chats de base de datos, por el momento son planos los datos.
     def obtenerChats(self) -> None:
 
+        # chats_db = dict()
         chats_db = {
             "1": {
-                "id": "1",
-                "titulo": "Hola mundo",
-                "fecha_actualizacion": "2026-12-10 18:20:00",
-                "mensajes": [
-                    {"id": 101, "rol": "Usuario", "texto": "Realiza un hola mundo en python", "orden": 1},
-                    {"id": 102, "rol": "ia", "texto": 'print("Hola mundo")', "orden": 2},
-                ],
-            },
-            "2": {
-                "id": "2",
-                "titulo": "QStackedWidget en PyQt6",
-                "fecha_actualizacion": "2026-12-11 21:05:00",
-                "mensajes": [
-                    {"id": 201, "rol": "Usuario", "texto": "¿Cómo cambio entre el scroll del chat y el historial?", "orden": 1},
-                    {"id": 202, "rol": "ia", "texto": "Usa un QStackedWidget con el área de chat en la página 0 y la vista de historial en la página 1.", "orden": 2},
-                    {"id": 203, "rol": "Usuario", "texto": "¿Y el botón se queda en la cabecera?", "orden": 3},
-                    {"id": 204, "rol": "ia", "texto": "Sí, déjalo en la cabecera y alterna su texto entre Historial y Regresar.", "orden": 4},
-                ],
-            },
-            "3": {
-                "id": "3",
-                "titulo": "Diseño de tablas SQLite",
-                "fecha_actualizacion": "2026-12-12 14:40:00",
-                "mensajes": [
-                    {"id": 301, "rol": "Usuario", "texto": "¿Guardo los PDFs como BLOB en SQLite?", "orden": 1},
-                    {"id": 302, "rol": "ia", "texto": "Mejor copia el archivo a tu carpeta interna y guarda su ruta y metadatos en SQLite.", "orden": 2},
-                    {"id": 303, "rol": "Usuario", "texto": "¿Qué pasa si borro el documento desde la app?", "orden": 3},
-                    {"id": 304, "rol": "ia", "texto": "Eliminas el registro de la base de datos y borras la copia interna en una misma operación.", "orden": 4},
-                ],
-            },
-            "4": {
-                "id": "4",
-                "titulo": "Selección de archivos por lote",
-                "fecha_actualizacion": "2026-12-13 19:15:00",
-                "mensajes": [
-                    {"id": 401, "rol": "Usuario", "texto": "¿Conviene sobrescribir la selección temporal en cada clic?", "orden": 1},
-                    {"id": 402, "rol": "ia", "texto": "Si procesas por lote y persistes en carpeta + SQLite, sobrescribir evita arrastrar lotes viejos.", "orden": 2},
-                ],
-            },
-            "5": {
                 "id": "5",
                 "titulo": "Notas de refactor en cardChat",
                 "fecha_actualizacion": "2026-12-14 22:10:00",
@@ -629,7 +670,7 @@ class ChatView(QWidget):
                     {"id": 504, "rol": "ia", "texto": "Limpia los widgets previos del layout antes de insertar los mensajes del chat elegido.", "orden": 4},
                 ],
             },
-            "6": {
+            "2": {
                 "id": "6",
                 "titulo": "Prueba de mensajes largos",
                 "fecha_actualizacion": "2026-12-15 23:00:00",
@@ -657,7 +698,3 @@ class ChatView(QWidget):
             },
         }
         self.chats = chats_db
-
-
-
-

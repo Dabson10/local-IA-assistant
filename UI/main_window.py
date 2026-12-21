@@ -177,6 +177,9 @@ class VentanaPrincipal(QMainWindow):
             boton.style().unpolish(boton)
             boton.style().polish(boton)
 
+
+
+
     #Contenedor que mostrara la cabecera y las otras ventanas de cada sección
     def contenedorPrincipal(self) -> QWidget:
         #Se crea el espacio o en este caso el contenedor de los componentes.
@@ -205,6 +208,7 @@ class VentanaPrincipal(QMainWindow):
         self.stack = QStackedWidget(contenedor)
 
         self.vista_perso = PersonalidadView(self.stack)
+        self.vista_perso.irAEntrenamiento.connect(lambda: self.cambiarSeccion(1, self.btnEntrenar))
         self.vista_entrenar = EntrenamientoView(self.stack)
         self.vista_chat = ChatView(self.stack)
         self.vista_desc = DescargasView(self.stack)
@@ -214,9 +218,9 @@ class VentanaPrincipal(QMainWindow):
         indiceChat = self.stack.addWidget(self.vista_chat)
         indiceDesc = self.stack.addWidget(self.vista_desc)
 
-
         layout.addWidget(cabeceraCont)
         layout.addWidget(self.stack)
+        self.cambiarSeccion(0, self.btnIdentidad)
         return contenedor
 
     # Cabecera de la app.
@@ -233,6 +237,32 @@ class VentanaPrincipal(QMainWindow):
                     border: 1px solid rgba(255, 255, 255, 0.15);
                     border-radius: 16px;
                 }}
+                QLabel#titulo {{
+                    color: #FFFFFF;
+                    font-size: 22px;
+                    font-weight: 600;
+                    font-family: "Inter", "Segoe UI", sans-serif;
+                    background-color: transparent;
+                    padding: 0px;
+                }}
+                QLabel#lblTagSeccion {{
+                    background-color: rgba(125, 211, 252, 0.14);
+                    color: #7DD3FC;
+                    border: 1px solid rgba(125, 211, 252, 0.30);
+                    border-radius: 12px;
+                    padding: 4px 12px;
+                    font-size: 12px;
+                    font-weight: 600;
+                    font-family: "Inter", "Segoe UI", sans-serif;
+                }}
+                QLabel#lblTagModelo {{
+                    background-color: rgba(255, 255, 255, 0.08);
+                    color: #CFD7DC;
+                    border-radius: 12px;
+                    padding: 4px 12px;
+                    font-size: 12px;
+                    font-family: "JetBrains Mono", "Consolas", monospace;
+                }}
                 QLabel#lblEstado {{
                     background-color: rgba(255, 255, 255, 0.10);
                     color: #6EE7B7;
@@ -242,79 +272,24 @@ class VentanaPrincipal(QMainWindow):
                     font-weight: 500;
                     font-family: "Inter", "Segoe UI", sans-serif;
                 }}
-                QLabel#titulo {{
-                    color: #FFFFFF;
-                    font-size: 22px;
-                    font-weight: 600;
-                    font-family: "Inter", "Segoe UI", sans-serif;
-                    background-color: transparent;
-                    padding: 0px;
+                QLabel#lblEstado[estado="cyan"] {{
+                    color: #7DD3FC;
                 }}
-                QPushButton#restablecer {{
-                    background-color: rgba(255, 255, 255, 0.05);
-                    color: #FFFFFF;
-                    border: 1px solid rgba(255, 255, 255, 0.20);
-                    border-radius: 14px;
-                    padding: 6px 14px;
-                    font-size: 12px;
-                    font-weight: 500;
-                    font-family: "Inter", "Segoe UI", sans-serif;
-                }}
-                QPushButton#restablecer:hover {{
-                    background-color: rgba(255, 255, 255, 0.15);
-                }}
-                QPushButton#restablecer:pressed {{
-                    background-color: rgba(255, 255, 255, 0.22);
-                }}
-                QPushButton#aplicar {{
-                    background-color: #FFFFFF;
-                    color: #0B0C0E;
-                    border: none;
-                    border-radius: 14px;
-                    padding: 6px 16px;
-                    font-size: 12px;
-                    font-weight: 600;
-                    font-family: "Inter", "Segoe UI", sans-serif;
-                }}
-                QPushButton#aplicar:hover {{
-                    background-color: #F4F6F8;
-                }}
-                QPushButton#aplicar:pressed {{
-                    background-color: #CFD7DC;
+                QLabel#lblEstado[estado="amber"] {{
+                    color: #FCD34D;
                 }}
             """)
 
         layout = QHBoxLayout(panel)
         layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(10)
         layout.setAlignment(Qt.AlignmentFlag.AlignVCenter)
         titulo = QLabel("Ayudante Local :3")
         titulo.setObjectName("titulo")
 
-
-        #Subcontenedor con botones.
-        # contBotones.setFixedHeight(40)
-        subLayout = QHBoxLayout()
-        subLayout.setObjectName("contBotones")
-        subLayout.setContentsMargins(10, 0, 0, 0)
-        subLayout.setSpacing(10)
-        # Creamos los componentes.
-        lblEstado = QLabel("Sincronizado")
-        lblEstado.setObjectName("lblEstado")
-        self.btnRestablecer = QPushButton("Restablecer")
-        self.btnRestablecer.setObjectName("restablecer")
-        self.btnAplicar = QPushButton("Aplicar")
-        self.btnAplicar.setObjectName("aplicar")
-
-
-        # Pintamos los componentes en el subcontenedor.
-        subLayout.addWidget(lblEstado)
-        subLayout.addWidget(self.btnRestablecer, stretch=1)
-        subLayout.addWidget(self.btnAplicar, stretch=1)
-
         # Plasmamos los componentes en el contenedor principal.
         layout.addWidget(titulo)
         layout.addStretch()
-        layout.addLayout(subLayout)
 
         return panel
 
