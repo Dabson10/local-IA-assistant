@@ -492,32 +492,15 @@ class PersonalidadView(QWidget):
                 selection-color: #0B0C0E;
                 outline: 0;
             }
-            QWidget#contToggle {
-                background-color: rgba(20, 23, 28, 0.80);
+            QLabel#lblModoTexto {
+                background-color: rgba(20, 23, 28, 0.85);
+                color: #F4F6F8;
                 border: 1px solid rgba(255, 255, 255, 0.15);
-                border-radius: 16px;
-            }
-            QPushButton#btnTexto,
-            QPushButton#btnArchivo {
-                background-color: transparent;
-                color: #CFD7DC;
-                border: none;
                 border-radius: 12px;
-                padding: 4px 12px;
+                padding: 5px 14px;
                 font-size: 12px;
                 font-weight: 500;
                 font-family: "Inter", "Segoe UI", sans-serif;
-            }
-            QPushButton#btnTexto:hover,
-            QPushButton#btnArchivo:hover {
-                background-color: rgba(255, 255, 255, 0.08);
-                color: #FFFFFF;
-            }
-            QPushButton#btnTexto[activo="true"],
-            QPushButton#btnArchivo[activo="true"] {
-                background-color: #FFFFFF;
-                color: #0B0C0E;
-                font-weight: 600;
             }
             QWidget#contArchivoPersona {
                 background-color: rgba(27, 32, 36, 0.80);
@@ -567,21 +550,14 @@ class PersonalidadView(QWidget):
         contTitle.addWidget(title)
         contTitle.addWidget(subTitle)
 
-        # Contenedor pill para los botones de modo.
-        contToggle = QWidget()
-        contToggle.setObjectName("contToggle")
-        contBotones = QHBoxLayout(contToggle)
-        contBotones.setContentsMargins(4, 4, 4, 4)
-        contBotones.setSpacing(4)
-        self.btnTexto = QPushButton("Texto")
-        self.btnTexto.setObjectName("btnTexto")
-        self.btnTexto.setProperty("activo", True)
-        contBotones.addWidget(self.btnTexto)
+        # Etiqueta de modo Texto.
+        self.lblModoTexto = QLabel("Texto")
+        self.lblModoTexto.setObjectName("lblModoTexto")
 
-        # Agregamos en la cabcera los respectivos contenedores.
+        # Agregamos en la cabecera los respectivos componentes.
         cabecera.addLayout(contTitle)
         cabecera.addStretch()
-        cabecera.addWidget(contToggle)
+        cabecera.addWidget(self.lblModoTexto, alignment=Qt.AlignmentFlag.AlignVCenter)
 
         # Contenedor para las cajas de texto
         contCajas = QVBoxLayout()

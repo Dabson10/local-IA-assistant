@@ -58,32 +58,15 @@ class EntrenamientoView(QWidget):
             font-weight: 400;
             font-family: "Inter", "Segoe UI", sans-serif;
         }
-        QWidget#contToggleMaterial {
-            background-color: rgba(20, 23, 28, 0.80);
+        QLabel#lblModoArchivos {
+            background-color: rgba(20, 23, 28, 0.85);
+            color: #F4F6F8;
             border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 16px;
-        }
-        QPushButton#btnModoArchivos,
-        QPushButton#btnModoTexto {
-            background-color: transparent;
-            color: #CFD7DC;
-            border: none;
             border-radius: 12px;
-            padding: 4px 12px;
+            padding: 5px 14px;
             font-size: 12px;
             font-weight: 500;
             font-family: "Inter", "Segoe UI", sans-serif;
-        }
-        QPushButton#btnModoArchivos:hover,
-        QPushButton#btnModoTexto:hover {
-            background-color: rgba(255, 255, 255, 0.08);
-            color: #FFFFFF;
-        }
-        QPushButton#btnModoArchivos[activo="true"],
-        QPushButton#btnModoTexto[activo="true"] {
-            background-color: #FFFFFF;
-            color: #0B0C0E;
-            font-weight: 600;
         }
         QWidget#contFile {
             background-color: rgba(20, 23, 28, 0.70);
@@ -159,21 +142,12 @@ class EntrenamientoView(QWidget):
         cabTextos.addWidget(lblTitulo)
         cabTextos.addWidget(lblSubTitulo)
 
-        contToggleMaterial = QWidget()
-        contToggleMaterial.setObjectName("contToggleMaterial")
-        toggleLay = QHBoxLayout(contToggleMaterial)
-        toggleLay.setContentsMargins(4, 4, 4, 4)
-        toggleLay.setSpacing(4)
-
-        self.btnModoArchivos = QPushButton("Archivos")
-        self.btnModoArchivos.setObjectName("btnModoArchivos")
-        self.btnModoArchivos.setProperty("activo", True)
-
-        toggleLay.addWidget(self.btnModoArchivos)
+        self.lblModoArchivos = QLabel("Archivos")
+        self.lblModoArchivos.setObjectName("lblModoArchivos")
 
         cabecera.addLayout(cabTextos)
         cabecera.addStretch()
-        cabecera.addWidget(contToggleMaterial, alignment=Qt.AlignmentFlag.AlignVCenter)
+        cabecera.addWidget(self.lblModoArchivos, alignment=Qt.AlignmentFlag.AlignVCenter)
 
         # Stack para cambiar entre carga de archivos y texto libre.
         self.stackMaterial = QStackedWidget()

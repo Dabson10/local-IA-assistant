@@ -27,8 +27,11 @@ class VentanaPrincipal(QMainWindow):
     # Ventana principal.
     def iniciarVentana(self) -> None:
         self.setWindowTitle("Asistente local")
+        self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.Window)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         self.resize(1024, 700)
         self.setMinimumSize(900, 680)
+        self._posArrastre = None
     # Esta función contendrá todos los contenedores por separado o agrupados.
     def contenedorGeneral(self) -> QWidget:
         panel = QWidget()
@@ -36,6 +39,8 @@ class VentanaPrincipal(QMainWindow):
         panel.setStyleSheet("""
         QWidget#contenedorGeneral {
             background-color: #0B0C0E;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 20px;
         }
         QWidget#panelIzquierdo {
             background-color: transparent;
@@ -64,6 +69,9 @@ class VentanaPrincipal(QMainWindow):
         }
         """)
         panelLayout = QVBoxLayout(panel)
+        panelLayout.setContentsMargins(8, 4, 8, 6)
+        panelLayout.setSpacing(6)
+        panelLayout.addWidget(self.barraTitulo())
         # Creamos un layout horizontal para meter la barra lateral y el contenedor principal.
         panelH = QHBoxLayout()
         panelH.addWidget(self.barraLateral())
@@ -73,6 +81,112 @@ class VentanaPrincipal(QMainWindow):
         panelLayout.addWidget(self.piePagina())
 
         return panel
+
+    # Barra de título personalizada estilo Stitch (minimizar, maximizar, cerrar).
+    def barraTitulo(self) -> QWidget:
+        barra = QWidget()
+        barra.setObjectName("barraTitulo")
+        barra.setFixedHeight(38)
+        barra.setStyleSheet("""
+        QWidget#barraTitulo {
+            background-color: rgba(20, 23, 28, 0.90);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+        }
+        QLabel#lblDotBarra {
+            background-color: #6EE7B7;
+            border-radius: 4px;
+        }
+        QLabel#lblTituloBarra {
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: "Inter", "Segoe UI", sans-serif;
+            background-color: transparent;
+        }
+        QPushButton#btnMinimizar,
+        QPushButton#btnMaximizar,
+        QPushButton#btnCerrar {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #F4F6F8;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: "Inter", "Segoe UI", sans-serif;
+        }
+        QPushButton#btnMinimizar:hover {
+            background-color: rgba(125, 211, 252, 0.22);
+            border-color: rgba(125, 211, 252, 0.50);
+            color: #7DD3FC;
+        }
+        QPushButton#btnMaximizar:hover {
+            background-color: rgba(110, 231, 183, 0.22);
+            border-color: rgba(110, 231, 183, 0.50);
+            color: #6EE7B7;
+        }
+        QPushButton#btnCerrar:hover {
+            background-color: rgba(239, 68, 68, 0.85);
+            border-color: rgba(239, 68, 68, 0.95);
+            color: #FFFFFF;
+        }
+        """)
+        barraLay = QHBoxLayout(barra)
+        barraLay.setContentsMargins(12, 0, 8, 0)
+        barraLay.setSpacing(8)
+
+        lblDotBarra = QLabel()
+        lblDotBarra.setObjectName("lblDotBarra")
+        lblDotBarra.setFixedSize(8, 8)
+
+        lblTituloBarra = QLabel("Asistente Local")
+        lblTituloBarra.setObjectName("lblTituloBarra")
+
+        self.btnMinimizar = QPushButton()
+        self.btnMinimizar.setIcon(QIcon(ruta_icono("minimize.svg")))
+        self.btnMinimizar.setIconSize(QSize(15, 15))
+        self.btnMinimizar.setObjectName("btnMinimizar")
+        self.btnMinimizar.setFixedSize(26, 24)
+        self.btnMinimizar.clicked.connect(self.showMinimized)
+
+        self.btnMaximizar = QPushButton()
+        self.btnMaximizar.setIcon(QIcon(ruta_icono("maximize.svg")))
+        self.btnMaximizar.setIconSize(QSize(15, 15))
+        self.btnMaximizar.setObjectName("btnMaximizar")
+        self.btnMaximizar.setFixedSize(26, 24)
+        self.btnMaximizar.clicked.connect(self.alternarMaximizar)
+
+        self.btnCerrar = QPushButton()
+        self.btnCerrar.setIcon(QIcon(ruta_icono("x.svg")))
+        self.btnCerrar.setIconSize(QSize(15, 15))
+        self.btnCerrar.setObjectName("btnCerrar")
+        self.btnCerrar.setFixedSize(26, 24)
+        self.btnCerrar.clicked.connect(self.close)
+
+        barraLay.addWidget(lblDotBarra, alignment=Qt.AlignmentFlag.AlignVCenter)
+        barraLay.addWidget(lblTituloBarra, alignment=Qt.AlignmentFlag.AlignVCenter)
+        barraLay.addStretch()
+        barraLay.addWidget(self.btnMinimizar)
+        barraLay.addWidget(self.btnMaximizar)
+        barraLay.addWidget(self.btnCerrar)
+
+        barra.mousePressEvent = self._iniciarArrastre
+        barra.mouseMoveEvent = self._moverVentana
+        return barra
+
+    def alternarMaximizar(self) -> None:
+        if self.isMaximized():
+            self.showNormal()
+        else:
+            self.showMaximized()
+
+    def _iniciarArrastre(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._posArrastre = event.globalPosition().toPoint() - self.frameGeometry().topLeft()
+
+    def _moverVentana(self, event) -> None:
+        if self._posArrastre is not None and event.buttons() & Qt.MouseButton.LeftButton and not self.isMaximized():
+            self.move(event.globalPosition().toPoint() - self._posArrastre)
 
     # Barra lateral izquierda.
     def barraLateral(self) -> QWidget:
@@ -199,11 +313,9 @@ class VentanaPrincipal(QMainWindow):
         # Y le decimos en donde empezará, osea el contenedor.
         layout = QVBoxLayout(contenedor)
         # Le agregamos un margen a la interfaz.
-        layout.setContentsMargins(20,10,20,0)
+        layout.setContentsMargins(20, 14, 20, 0)
         # Un espaciado.
         layout.setSpacing(12)
-
-        cabeceraCont = self.cabecera()
 
         self.stack = QStackedWidget(contenedor)
 
@@ -213,12 +325,11 @@ class VentanaPrincipal(QMainWindow):
         self.vista_chat = ChatView(self.stack)
         self.vista_desc = DescargasView(self.stack)
 
-        indicePerso = self.stack.addWidget(self.vista_perso)
-        indiceEntrenar = self.stack.addWidget(self.vista_entrenar)
-        indiceChat = self.stack.addWidget(self.vista_chat)
-        indiceDesc = self.stack.addWidget(self.vista_desc)
+        self.stack.addWidget(self.vista_perso)
+        self.stack.addWidget(self.vista_entrenar)
+        self.stack.addWidget(self.vista_chat)
+        self.stack.addWidget(self.vista_desc)
 
-        layout.addWidget(cabeceraCont)
         layout.addWidget(self.stack)
         self.cambiarSeccion(0, self.btnIdentidad)
         return contenedor
